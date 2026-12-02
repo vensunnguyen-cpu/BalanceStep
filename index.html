@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BalanceStep | Student-built foot-pressure screening prototype</title>
+  <meta name="description" content="BalanceStep is a student-built smart insole that tests whether foot-pressure patterns can flag signs linked to common foot problems. It does not diagnose and does not replace a doctor.">
+
+  <!-- Fonts from Google Fonts (free) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- All the colours and layout live in this file -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============ TOP NAVIGATION BAR ============ -->
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main">
+      <a class="brand" href="#top" aria-label="BalanceStep home">
+        <!-- Small logo: two footsteps -->
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <ellipse cx="11" cy="20" rx="5" ry="8" />
+          <ellipse cx="21" cy="12" rx="5" ry="8" />
+        </svg>
+        <span>BalanceStep</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#about-project">Project</a></li>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#status">Status</a></li>
+        <li><a href="setup.html">Setup</a></li>
+        <li><a href="posture.html">Posture</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <!-- ============ HERO (the first thing people see) ============ -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <p class="eyebrow">Student science fair project · 2026/27</p>
+          <h1>BALANCESTEP</h1>
+          <p class="slogan">“Balance your lifestyle with one step at a time.”</p>
+          <p class="lead">
+            BalanceStep is a student-built smart insole that measures pressure
+            across the foot while standing and walking, and tests whether those
+            patterns can flag signs linked to common foot problems, so a person
+            knows when it may be worth seeing a professional.
+          </p>
+          <div class="button-row">
+            <a class="button button-primary" href="#how-it-works">See how it works</a>
+            <a class="button button-secondary" href="setup.html">Set up your profile</a>
+          </div>
+        </div>
+
+        <!-- Insole drawing: an illustration, not real data -->
+        <figure class="hero-visual">
+          <svg class="insole" viewBox="0 0 220 460" role="img"
+               aria-labelledby="insole-title">
+            <title id="insole-title">Illustration of the BalanceStep insole with four sensor zones</title>
+            <path class="insole-shape"
+              d="M110 14 C162 14 188 66 185 128 C182 180 160 212 158 262
+                 C156 312 176 350 171 392 C166 430 140 446 110 446
+                 C80 446 54 430 50 392 C45 344 64 302 60 252
+                 C56 192 36 150 38 108 C41 50 68 14 110 14 Z" />
+            <!-- Sensor zones -->
+            <circle class="zone" cx="78"  cy="118" r="24" />
+            <circle class="zone" cx="146" cy="140" r="24" />
+            <circle class="zone" cx="136" cy="262" r="22" />
+            <circle class="zone" cx="110" cy="384" r="28" />
+            <!-- Zone labels -->
+            <text class="zone-label" x="78"  y="122">1</text>
+            <text class="zone-label" x="146" y="144">2</text>
+            <text class="zone-label" x="136" y="266">3</text>
+            <text class="zone-label" x="110" y="389">4</text>
+          </svg>
+          <figcaption>
+            <span class="caption-title">Planned sensor zones (illustration)</span>
+            <ol class="zone-list">
+              <li>Front of foot, inside</li>
+              <li>Front of foot, outside</li>
+              <li>Midfoot</li>
+              <li>Heel</li>
+            </ol>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============ PROJECT INTRODUCTION ============ -->
+    <section id="about-project" class="section">
+      <div class="container narrow">
+        <p class="eyebrow">The project</p>
+        <h2>Can a smart insole spot foot problems early?</h2>
+        <p>
+          Many foot problems change how a person puts weight on their feet, for
+          example more pressure on one area, or more on one side than the
+          other. Clinics can measure this with pressure-mapping equipment, but
+          that equipment is expensive and most people never get checked.
+        </p>
+        <p>
+          BalanceStep investigates whether a low-cost insole can pick up
+          patterns such as pressure hotspots, left/right imbalance and changes
+          in step rhythm. It compares two ways of flagging them: a simple
+          threshold rule and a small machine-learning model (TinyML).
+        </p>
+        <p class="note">
+          BalanceStep is a student research prototype. It does not diagnose
+          any condition and does not replace a doctor. If it flags an unusual
+          pattern, the only advice it gives is to check with a health
+          professional.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS PREVIEW ============ -->
+    <section id="how-it-works" class="section section-tinted">
+      <div class="container">
+        <p class="eyebrow">How it works</p>
+        <h2>From a step to a pressure map</h2>
+        <ol class="flow">
+          <li class="flow-step">
+            <span class="step-number">1</span>
+            <h3>Pressure sensors</h3>
+            <p>Thin sensors under the heel, midfoot and front of the foot react to pressure.</p>
+          </li>
+          <li class="flow-step">
+            <span class="step-number">2</span>
+            <h3>ESP32</h3>
+            <p>A small microcontroller in a wearable module reads every sensor many times a second.</p>
+          </li>
+          <li class="flow-step">
+            <span class="step-number">3</span>
+            <h3>Data processing</h3>
+            <p>The readings are organized into one consistent format, zone by zone.</p>
+          </li>
+          <li class="flow-step">
+            <span class="step-number">4</span>
+            <h3>Bluetooth</h3>
+            <p>The ESP32 sends the readings wirelessly using Bluetooth Low Energy (BLE).</p>
+          </li>
+          <li class="flow-step">
+            <span class="step-number">5</span>
+            <h3>BalanceStep app</h3>
+            <p>The app receives the readings and shows the connection status.</p>
+          </li>
+          <li class="flow-step">
+            <span class="step-number">6</span>
+            <h3>Pressure map and pattern check</h3>
+            <p>Each zone changes colour with its reading. The app compares a walk with the person's own baseline and flags unusual patterns, suggesting a check with a professional.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ PROJECT STATUS (honest progress) ============ -->
+    <section id="status" class="section">
+      <div class="container narrow">
+        <p class="eyebrow">Project status</p>
+        <h2>Where BalanceStep is right now</h2>
+        <ul class="status-list">
+          <li><span class="badge badge-progress">In progress</span> Website</li>
+          <li><span class="badge badge-next">Up next</span> App with Demo Mode (simulated data)</li>
+          <li><span class="badge badge-planned">Planned</span> Electronics and sensor testing</li>
+          <li><span class="badge badge-planned">Planned</span> Ethics approval and signed consent, before testing anyone</li>
+          <li><span class="badge badge-planned">Planned</span> Insole prototype and experiments</li>
+        </ul>
+        <p>No results yet. Results will only be added after ethics approval and real testing.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>BalanceStep</strong> · A student-built science fair prototype</p>
+      <p class="footer-small">Not a medical device. It does not diagnose and does not replace a doctor. No results on this site are real until labelled as real data.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

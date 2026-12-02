@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Setup | BalanceStep</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main">
+      <a class="brand" href="index.html" aria-label="BalanceStep home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <ellipse cx="11" cy="20" rx="5" ry="8" />
+          <ellipse cx="21" cy="12" rx="5" ry="8" />
+        </svg>
+        <span>BalanceStep</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html#about-project">Project</a></li>
+        <li><a href="index.html#how-it-works">How it works</a></li>
+        <li><a href="setup.html" aria-current="page">Setup</a></li>
+        <li><a href="posture.html">Posture</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="section">
+    <div class="container narrow">
+      <p class="eyebrow">Setup</p>
+      <h1 class="page-title">Set up your BalanceStep profile</h1>
+      <p class="lead">
+        These answers describe the person and shoe being tested, so test
+        results can be grouped and compared fairly. BalanceStep never
+        diagnoses anyone from these answers.
+      </p>
+      <p class="note">
+        Your answers are saved only in this browser on this device. Nothing is
+        sent anywhere.
+      </p>
+
+      <!-- ============ STEP 1: THE SURVEY ============ -->
+      <form id="setup-form" class="card form" novalidate>
+        <h2 class="card-title"><span class="step-number">1</span> About you and your shoe</h2>
+
+        <!-- Nickname -->
+        <div class="field">
+          <label for="nickname">Nickname or participant code</label>
+          <p class="hint">Use a code like "P1" instead of a full name if you're testing other people.</p>
+          <input id="nickname" name="nickname" type="text" maxlength="30" placeholder="e.g. P1">
+        </div>
+
+        <!-- Foot type -->
+        <fieldset class="field">
+          <legend>Foot type (from the wet footprint test)</legend>
+          <details class="howto">
+            <summary>How to do the wet footprint test</summary>
+            <ol>
+              <li>Wet the bottom of one bare foot.</li>
+              <li>Stand normally on a piece of dark paper or cardboard for 3 seconds.</li>
+              <li>Step off and look at the middle part of the print.</li>
+            </ol>
+            <p>
+              Almost the whole foot shows: <strong>flatter arch</strong>.
+              About half the middle shows: <strong>medium arch</strong>.
+              Only a thin strip or nothing in the middle: <strong>higher arch</strong>.
+              This is a rough way to group people, not a medical test.
+            </p>
+          </details>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="footType" value="Flatter arch"> Flatter arch</label>
+            <label class="choice"><input type="radio" name="footType" value="Medium arch"> Medium arch</label>
+            <label class="choice"><input type="radio" name="footType" value="Higher arch"> Higher arch</label>
+            <label class="choice"><input type="radio" name="footType" value="Not sure"> Not sure</label>
+          </div>
+        </fieldset>
+
+        <!-- Shoe style -->
+        <fieldset class="field">
+          <legend>Shoe style used for the test</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="shoeStyle" value="Sneaker"> Sneaker</label>
+            <label class="choice"><input type="radio" name="shoeStyle" value="Running shoe"> Running shoe</label>
+            <label class="choice"><input type="radio" name="shoeStyle" value="Boot"> Boot</label>
+            <label class="choice"><input type="radio" name="shoeStyle" value="Dress shoe"> Dress shoe</label>
+            <label class="choice"><input type="radio" name="shoeStyle" value="Other"> Other</label>
+          </div>
+        </fieldset>
+
+        <!-- Shoe size -->
+        <div class="field field-row">
+          <div>
+            <label for="shoeSize">Shoe size</label>
+            <input id="shoeSize" name="shoeSize" type="number" min="1" max="20" step="0.5" placeholder="e.g. 9">
+          </div>
+          <div>
+            <label for="sizeSystem">Size system</label>
+            <select id="sizeSystem" name="sizeSystem">
+              <option value="US/Canada men's">US/Canada men's</option>
+              <option value="US/Canada women's">US/Canada women's</option>
+              <option value="US/Canada youth">US/Canada youth</option>
+              <option value="EU">EU</option>
+              <option value="UK">UK</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Foot measurements -->
+        <fieldset class="field">
+          <legend>Foot measurements</legend>
+          <details class="howto">
+            <summary>How to measure your foot</summary>
+            <ol>
+              <li>Put a sheet of paper on the floor against a wall.</li>
+              <li>Stand on it barefoot with your heel touching the wall.</li>
+              <li>Have someone mark the tip of your longest toe, and the widest points on each side of your foot.</li>
+              <li><strong>Length</strong> = wall to the toe mark. <strong>Width</strong> = distance between the two side marks. Measure in centimetres.</li>
+            </ol>
+          </details>
+          <div class="field-row">
+            <div>
+              <label for="footLength">Foot length (cm)</label>
+              <input id="footLength" name="footLength" type="number" min="10" max="40" step="0.1" placeholder="e.g. 26.5">
+            </div>
+            <div>
+              <label for="footWidth">Foot width (cm)</label>
+              <input id="footWidth" name="footWidth" type="number" min="4" max="15" step="0.1" placeholder="e.g. 10.2">
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Body weight (optional) -->
+        <div class="field">
+          <label for="bodyWeight">Body weight in kg (optional)</label>
+          <p class="hint">Heavier or lighter people press harder or softer on the sensors, so this can help explain differences between people. Leave it blank if you prefer.</p>
+          <input id="bodyWeight" name="bodyWeight" type="number" min="10" max="200" step="0.5" placeholder="Optional">
+        </div>
+
+        <!-- Diagnosed condition -->
+        <fieldset class="field">
+          <legend>Diagnosed foot condition</legend>
+          <p class="hint">Only choose a condition that a doctor or health professional has diagnosed. Don't guess. "Prefer not to say" is always fine.</p>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="condition" value="None diagnosed"> None diagnosed</label>
+            <label class="choice"><input type="radio" name="condition" value="Flat feet"> Flat feet</label>
+            <label class="choice"><input type="radio" name="condition" value="High arches"> High arches</label>
+            <label class="choice"><input type="radio" name="condition" value="Plantar fasciitis"> Plantar fasciitis</label>
+            <label class="choice"><input type="radio" name="condition" value="Bunions"> Bunions</label>
+            <label class="choice"><input type="radio" name="condition" value="Other diagnosed condition"> Other diagnosed condition</label>
+            <label class="choice"><input type="radio" name="condition" value="Prefer not to say"> Prefer not to say</label>
+          </div>
+        </fieldset>
+
+        <!-- Dominant foot -->
+        <fieldset class="field">
+          <legend>Which foot do you kick a ball with?</legend>
+          <p class="hint">This is a simple way to find your dominant foot.</p>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="dominantFoot" value="Left"> Left</label>
+            <label class="choice"><input type="radio" name="dominantFoot" value="Right"> Right</label>
+            <label class="choice"><input type="radio" name="dominantFoot" value="Not sure"> Not sure</label>
+          </div>
+        </fieldset>
+
+        <!-- Consent check -->
+        <div class="field">
+          <label class="consent">
+            <input type="checkbox" name="consent" value="yes">
+            This profile is for me, or a signed consent form is on file for this person.
+          </label>
+        </div>
+
+        <p id="form-message" class="form-message" role="status"></p>
+
+        <div class="button-row">
+          <button type="submit" class="button button-primary">Save profile</button>
+          <button type="button" id="clear-button" class="button button-secondary">Clear my answers</button>
+        </div>
+      </form>
+
+      <!-- ============ SAVED PROFILE ============ -->
+      <section id="saved-profile" class="card" hidden>
+        <h2 class="card-title">Saved profile</h2>
+        <dl id="profile-summary" class="summary"></dl>
+      </section>
+
+      <!-- ============ STEP 2: CALIBRATION (needs hardware) ============ -->
+      <section class="card">
+        <h2 class="card-title"><span class="step-number">2</span> Calibrate the insole</h2>
+        <p>
+          When the BalanceStep insole is built, this step will ask you to stand
+          still for 10 seconds. The app will save those readings as your
+          personal starting point, so later tests compare against your own
+          normal standing readings.
+        </p>
+        <p class="status-pill">Not connected · Needs the BalanceStep insole</p>
+        <button type="button" class="button button-primary" disabled>Start 10-second calibration</button>
+        <p class="hint">This button turns on once the hardware and Bluetooth are working.</p>
+      </section>
+
+      <p class="note">
+        Testing other people? Check your school's science fair rules first. You
+        may need teacher approval and signed consent before collecting anyone's
+        information.
+      </p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>BalanceStep</strong> · A student-built science fair prototype</p>
+      <p class="footer-small">Not a medical device. No results shown on this site are real until labelled as real data.</p>
+    </div>
+  </footer>
+
+  <script src="setup.js"></script>
+</body>
+</html>
