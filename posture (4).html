@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Posture Check | BalanceStep</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+/* ===== Posture page styles (kept inside this file so only one file needs uploading) ===== */
+/* Styles only used on the posture check page */
+
+.posture-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.posture-grid .card { margin: 28px 0 0; }
+
+/* Wider page so the camera can be bigger */
+.posture-wide { max-width: 1400px; }
+
+/* The camera picture with the dots drawn on top */
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 80vh;
+  margin: 0 auto;
+  background: var(--ink);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.stage video,
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Front camera looks like a mirror */
+.stage.mirrored video,
+.stage.mirrored canvas { transform: scaleX(-1); }
+
+.stage-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #a7b8c4;
+  font-weight: 600;
+}
+
+.countdown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "Manrope", sans-serif;
+  font-size: 120px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+}
+
+.view-toggle { display: flex; gap: 10px; margin: 8px 0 4px; flex-wrap: wrap; }
+
+.result-headline {
+  font-family: "Manrope", sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--mint);
+}
+
+.result-headline.is-flagged { background: #fde9c0; color: #7a5200; }
+
+.measure-table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 12px 0; }
+.measure-table th,
+.measure-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+.measure-table th { font-size: 13px; color: var(--ink-soft); }
+
+.flag { font-weight: 700; color: #b23a22; }
+.ok { color: var(--teal-dark); }
+
+.table-scroll { overflow-x: auto; }
+
+.threshold-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.threshold-grid label { font-weight: 600; font-size: 14px; display: grid; gap: 6px; }
+
+@media (max-width: 820px) {
+  .posture-grid { grid-template-columns: 1fr; }
+  .threshold-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 520px) {
+  .threshold-grid { grid-template-columns: 1fr; }
+}
+
+/* Make the hidden attribute always win */
+[hidden] { display: none !important; }
+
+/* Survey issue table */
+.issue-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.issue-table th, .issue-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: center; }
+.issue-table th:first-child, .issue-table td:first-child { text-align: left; }
+.issue-table th { font-size: 13px; color: var(--ink-soft); }
+.issue-table input { accent-color: var(--teal); width: 20px; height: 20px; }
+.note.warning { border-left-color: #b23a22; background: #fdecea; color: #7a2414; }
+.info { color: var(--ink-soft); font-size: 13px; }
+.measure-group td { font-weight: 700; font-size: 13px; color: var(--teal-dark); background: var(--mint); }
+
+/* Photo / video picker */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.file-button { cursor: pointer; }
+
+/* Assistant chat */
+.chat { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+.bubble { max-width: 640px; padding: 12px 16px; border-radius: 16px; line-height: 1.5; }
+.bubble.bot { background: var(--mint); border-top-left-radius: 4px; align-self: flex-start; }
+.bubble.me { background: var(--teal); color: #fff; border-top-right-radius: 4px; align-self: flex-end; }
+.bubble.small { font-size: 14px; color: var(--ink-soft); }
+
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main">
+      <a class="brand" href="index.html" aria-label="BalanceStep home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <ellipse cx="11" cy="20" rx="5" ry="8" />
+          <ellipse cx="21" cy="12" rx="5" ry="8" />
+        </svg>
+        <span>BalanceStep</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html#about-project">Project</a></li>
+        <li><a href="setup.html">Setup</a></li>
+        <li><a href="posture.html" aria-current="page">Posture</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="section">
+    <div class="container posture-wide">
+      <p class="eyebrow">Posture check</p>
+      <h1 class="page-title">Camera posture check</h1>
+      <p class="lead">
+        Live motion capture: the camera tracks dots on the body (head, neck,
+        shoulders, spine, hips, knees, ankles) in real time and measures simple
+        posture signs as you stand. It helps choose who to invite for a
+        BalanceStep insole trial. It does not diagnose anything.
+      </p>
+      <p class="note">
+        The video never leaves this device. Only the numbers are saved, and only
+        if you tick the consent box.
+      </p>
+
+      <!-- Shows only if the page code did not load (the code hides it) -->
+      <p id="script-check" class="note warning">
+        The page code hasn't loaded, so the survey and camera won't work.
+        Check your internet connection and refresh. If you just uploaded a new
+        version, wait a minute and refresh again.
+      </p>
+
+      <!-- ============ STEP 1: SURVEY BEFORE THE CAMERA ============ -->
+      <form id="survey-form" class="card form" novalidate onsubmit="return false;">
+        <h2 class="card-title"><span class="step-number">1</span> Before the camera: quick survey</h2>
+        <p class="hint">Use a participant code, never a full name. Every question except the code and consent can be skipped.</p>
+
+        <div class="field field-row">
+          <div>
+            <label for="participant">Participant code</label>
+            <input id="participant" name="participant" type="text" maxlength="30" placeholder="e.g. P3">
+          </div>
+          <div>
+            <label for="ageGroup">Age group</label>
+            <select id="ageGroup" name="ageGroup">
+              <option value="">Prefer not to say</option>
+              <option>Under 13</option>
+              <option>13 to 17</option>
+              <option>18 to 39</option>
+              <option>40 to 64</option>
+              <option>65 or older</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field field-row">
+          <div>
+            <label for="heightCm">Height (cm)</label>
+            <input id="heightCm" name="heightCm" type="number" min="80" max="230" step="0.5" placeholder="e.g. 172">
+            <p class="hint">Needed to turn some measurements into approximate centimetres.</p>
+          </div>
+          <div>
+            <label for="weightKg">Weight (kg, optional)</label>
+            <input id="weightKg" name="weightKg" type="number" min="20" max="250" step="0.5" placeholder="Optional">
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>Gender</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="gender" value="Female"> Female</label>
+            <label class="choice"><input type="radio" name="gender" value="Male"> Male</label>
+            <label class="choice"><input type="radio" name="gender" value="Another gender"> Another gender</label>
+            <label class="choice"><input type="radio" name="gender" value="Prefer not to say"> Prefer not to say</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Issues you have, or think you might have</legend>
+          <p class="hint">"Diagnosed" means a doctor or health professional told you. "Might have" means you notice it but it hasn't been checked.</p>
+          <div class="table-scroll">
+            <table class="issue-table">
+              <thead><tr><th>Issue</th><th>No</th><th>Might have</th><th>Diagnosed</th></tr></thead>
+              <tbody id="issue-rows"></tbody>
+            </table>
+          </div>
+        </fieldset>
+
+        <p id="safety-warning" class="note warning" hidden>
+          Our ethics plan does not include people with pain when standing or
+          walking, a recent injury, or balance problems. Please don't do the
+          camera check today, and talk to a health professional about it.
+        </p>
+
+        <label class="consent">
+          <input id="consent" name="consent" type="checkbox">
+          This is me, or a signed consent form is on file for this person.
+        </label>
+        <p id="survey-message" class="form-message" role="status"></p>
+        <div class="button-row">
+          <button type="button" id="survey-submit" class="button button-primary">Save survey and continue</button>
+        </div>
+      </form>
+
+      <div class="posture-grid">
+
+        <!-- ============ STEP 2: CAMERA ============ -->
+        <section class="card camera-card" id="camera-card">
+          <h2 class="card-title"><span class="step-number">2</span> Camera</h2>
+          <div id="stage" class="stage">
+            <video id="video" playsinline muted></video>
+            <canvas id="overlay"></canvas>
+            <div id="countdown" class="countdown" hidden></div>
+            <div id="stage-placeholder" class="stage-placeholder">
+              <p>Camera is off</p>
+            </div>
+          </div>
+
+          <p id="camera-status" class="form-message" role="status">Fill in the survey first, then turn on the camera.</p>
+
+          <div class="view-toggle" role="radiogroup" aria-label="Which view">
+            <label class="choice"><input type="radio" name="view" value="front" checked> Front view</label>
+            <label class="choice"><input type="radio" name="view" value="side"> Side view</label>
+          </div>
+
+          <div class="button-row">
+            <button id="camera-button" class="button button-primary" type="button" disabled>Turn on camera</button>
+            <button id="switch-button" class="button button-secondary" type="button" disabled>Switch camera</button>
+            <button id="snap-button" class="button button-primary" type="button" disabled>Freeze snapshot</button>
+          </div>
+          <div class="button-row">
+            <label class="button button-secondary file-button" for="file-input">Or submit a photo or video</label>
+            <input id="file-input" type="file" accept="image/*,video/*" class="visually-hidden">
+          </div>
+          <p class="hint">Photos and videos are checked on this device. They are not uploaded or saved.</p>
+
+          <details class="howto">
+            <summary>How to stand for a good snapshot</summary>
+            <ol>
+              <li>Prop the phone or laptop at about waist height, 2 to 3 metres away.</li>
+              <li>Make sure the whole body, from head to feet, is in the picture.</li>
+              <li><strong>Front view:</strong> face the camera. <strong>Side view:</strong> turn sideways.</li>
+              <li>Stand relaxed, arms by your sides, looking straight ahead.</li>
+              <li>The dots and numbers update live. When you want to keep a result, press "Freeze snapshot": after a 3-second countdown it averages about one second of tracking and freezes the picture.</li>
+              <li><strong>Side view:</strong> the red dotted line is a straight up-and-down line through the ankle. Good alignment puts the ear, shoulder and hip close to it.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ RESULT ============ -->
+        <section class="card">
+          <h2 class="card-title" id="result-title">Live measurements</h2>
+          <div id="result-empty"><p class="hint">Turn on the camera and stand in view to see the measurements.</p></div>
+
+          <div id="result" hidden>
+            <p id="result-headline" class="result-headline"></p>
+            <table class="measure-table">
+              <thead><tr><th>Measure</th><th>Value</th><th>Threshold</th><th></th></tr></thead>
+              <tbody id="measure-rows"></tbody>
+            </table>
+            <p class="hint">
+              Measures marked "info" are recorded for your data but don't count as flags.
+              "≈ cm" values are estimates based on the height in the survey.
+              This screening helper only suggests who might be invited to try
+              BalanceStep. It does not diagnose and does not replace a health
+              professional.
+            </p>
+
+            <div id="save-area" hidden>
+            <p class="hint">Saved together with the survey answers for <strong id="save-code"></strong>.</p>
+            <p id="save-message" class="form-message" role="status"></p>
+            <div class="button-row">
+              <button id="save-button" class="button button-primary" type="button">Save numbers</button>
+              <button id="retake-button" class="button button-secondary" type="button">Back to live</button>
+            </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============ STEP 3: ASSISTANT ============ -->
+      <section class="card assistant" id="assistant" hidden>
+        <h2 class="card-title"><span class="step-number">3</span> Your results, explained</h2>
+        <p class="hint">
+          The BalanceStep assistant writes this from the measurements above, on
+          this device. It is not a doctor and not a live AI chat.
+        </p>
+        <div id="chat" class="chat" aria-live="polite"></div>
+        <div id="choice-buttons" class="button-row"></div>
+      </section>
+
+      <!-- ============ THRESHOLDS ============ -->
+      <section class="card">
+        <h2 class="card-title">Thresholds</h2>
+        <p>
+          A measure is flagged when it is <strong>above</strong> its threshold.
+          These are starting values for the project, <strong>not medical cut-offs</strong>.
+          Adjust them with your scientific supervisor, and use the same values
+          for everyone in your experiment.
+        </p>
+        <div class="threshold-grid">
+          <label>Shoulder tilt (degrees)<input id="t-shoulderTilt" type="number" step="0.5" value="3"></label>
+          <label>Hip tilt (degrees)<input id="t-hipTilt" type="number" step="0.5" value="3"></label>
+          <label>Body side lean (degrees)<input id="t-trunkLean" type="number" step="0.5" value="3"></label>
+          <label>Head off-centre (% of shoulder width)<input id="t-headOffset" type="number" step="1" value="10"></label>
+          <label>Forward head, side view (degrees)<input id="t-forwardHead" type="number" step="1" value="15"></label>
+          <label>Shoulder off the line, side view (% of height)<input id="t-shoulderOffset" type="number" step="0.5" value="5"></label>
+          <label>Hip off the line, side view (% of height)<input id="t-hipOffset" type="number" step="0.5" value="5"></label>
+          <label>Flags needed to suggest a trial<input id="t-flagsNeeded" type="number" step="1" min="1" max="4" value="2"></label>
+        </div>
+      </section>
+
+      <!-- ============ SAVED RESULTS ============ -->
+      <section class="card">
+        <h2 class="card-title">Saved results (this device only)</h2>
+        <div class="table-scroll">
+          <table class="measure-table">
+            <thead>
+              <tr><th>Code</th><th>Date</th><th>View</th><th>Survey</th><th>Measurements</th><th>Flags</th><th>Suggest trial?</th><th>Wants BalanceStep?</th></tr>
+            </thead>
+            <tbody id="saved-rows"></tbody>
+          </table>
+        </div>
+        <p id="saved-empty" class="hint">No saved results yet.</p>
+        <div class="button-row">
+          <button id="export-button" class="button button-primary" type="button">Export CSV</button>
+          <button id="clear-saved-button" class="button button-secondary" type="button">Delete all saved results</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>BalanceStep</strong> · A student-built science fair prototype</p>
+      <p class="footer-small">Not a medical device. It does not diagnose and does not replace a doctor.</p>
+    </div>
+  </footer>
+
+  <!-- The page code is inside this file. type="module" lets it import the pose-detection library -->
+  <script type="module">
+// ===== Posture page code (kept inside this file so only one file needs uploading) =====
+// =========================================================
+// BalanceStep live posture check (markerless motion capture)
+//
+// How it works:
+// 1. The camera video plays on the page.
+// 2. Google's MediaPipe Pose model finds 33 body points in every frame.
+//    It runs inside the browser, so the video is never uploaded.
+// 3. We draw red dots and blue lines on the body (like Zo's mock-ups).
+// 4. We turn the dots into posture measurements (angles and offsets).
+// 5. "Freeze snapshot" averages about 1 second of measurements and
+//    lets you save ONLY the numbers, after the consent box is ticked.
+// =========================================================
+
+import {
+  PoseLandmarker,
+  FilesetResolver,
+} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs";
+
+const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm";
+const MODEL_URL =
+  "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+
+const SAVE_KEY = "balancestep-posture";
+const PROFILE_KEY = "balancestep-profile";
+
+// Colours that match Zo's drawings
+const DOT_COLOUR = "#e53935";   // red dots
+const LINE_COLOUR = "#4fc3f7";  // light blue lines
+const GOOD_SEEN = 0.5;          // how sure the model must be that a point is visible
+
+// MediaPipe's numbers for each body point
+const P = {
+  nose: 0, leftEye: 2, rightEye: 5, leftEar: 7, rightEar: 8, mouthLeft: 9, mouthRight: 10,
+  leftShoulder: 11, rightShoulder: 12, leftElbow: 13, rightElbow: 14,
+  leftWrist: 15, rightWrist: 16, leftHip: 23, rightHip: 24,
+  leftIndex: 19, rightIndex: 20,
+  leftKnee: 25, rightKnee: 26, leftAnkle: 27, rightAnkle: 28,
+  leftHeel: 29, rightHeel: 30, leftToe: 31, rightToe: 32,
+};
+
+// ---------- Page parts ----------
+const $ = (id) => document.getElementById(id);
+const video = $("video");
+const canvas = $("overlay");
+const ctx = canvas.getContext("2d");
+const stage = $("stage");
+
+// The script loaded, so hide the "script hasn't loaded" warning
+$("script-check").hidden = true;
+
+let landmarker = null;
+let stream = null;
+let facing = "user";        // "user" = front camera, "environment" = back camera
+let running = false;
+let frozen = false;
+let lastVideoTime = -1;
+let lastPanelUpdate = 0;
+let collecting = null;      // list of measurements while taking a snapshot
+let snapshot = null;        // the frozen, averaged result
+let survey = null;          // answers from the survey (step 1)
+
+// ---------- Small maths helpers ----------
+
+// Turn a model point (0..1) into a pixel point
+function px(lm) {
+  return { x: lm.x * canvas.width, y: lm.y * canvas.height, seen: lm.visibility ?? 1 };
+}
+
+function mid(a, b) {
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, seen: Math.min(a.seen, b.seen) };
+}
+
+function distance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+// Angle of the line a->b away from flat (horizontal), in degrees, 0..90
+function tiltFromFlat(a, b) {
+  const deg = Math.abs(Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI);
+  return Math.min(deg, 180 - deg);
+}
+
+// Angle of the line from `low` up to `high`, away from straight up, in degrees
+function tiltFromVertical(low, high) {
+  return Math.abs(Math.atan2(high.x - low.x, low.y - high.y) * 180 / Math.PI);
+}
+
+const round1 = (n) => Math.round(n * 10) / 10;
+
+// ---------- Which body points to use ----------
+
+function frontPoints(lms) {
+  const p = {};
+  for (const name of Object.keys(P)) p[name] = px(lms[P[name]]);
+  p.shoulderMid = mid(p.leftShoulder, p.rightShoulder);
+  p.pelvis = mid(p.leftHip, p.rightHip);
+  // "Neck" sits a little above the middle of the shoulders
+  p.neck = { x: p.shoulderMid.x, y: p.shoulderMid.y - 0.12 * distance(p.shoulderMid, p.pelvis), seen: p.shoulderMid.seen };
+  p.chest = mid(p.neck, p.pelvis);
+  return p;
+}
+
+// For the side view, use whichever side of the body faces the camera
+function sidePoints(lms) {
+  const left = ["leftEar", "leftShoulder", "leftHip", "leftKnee", "leftAnkle", "leftEye", "leftElbow", "leftWrist", "leftHeel", "leftToe"];
+  const right = ["rightEar", "rightShoulder", "rightHip", "rightKnee", "rightAnkle", "rightEye", "rightElbow", "rightWrist", "rightHeel", "rightToe"];
+  const score = (names) => names.slice(0, 5).reduce((sum, n) => sum + (lms[P[n]].visibility ?? 1), 0);
+  const names = score(left) >= score(right) ? left : right;
+  const [ear, shoulder, hip, knee, ankle, eye, elbow, wrist, heel, toe] = names.map((n) => px(lms[P[n]]));
+  const nose = px(lms[P.nose]);
+  // Which way is the person facing? (+1 = towards the right of the picture)
+  const forward = nose.x >= ear.x ? 1 : -1;
+  return { ear, shoulder, hip, knee, ankle, eye, elbow, wrist, heel, toe, nose, forward };
+}
+
+// ---------- Turning points into measurements ----------
+
+// Angle at the knee between thigh and shin. 180 = perfectly straight.
+function jointAngle(a, joint, b) {
+  const v1 = Math.atan2(a.y - joint.y, a.x - joint.x);
+  const v2 = Math.atan2(b.y - joint.y, b.x - joint.x);
+  let deg = Math.abs((v1 - v2) * 180 / Math.PI);
+  if (deg > 180) deg = 360 - deg;
+  return deg;
+}
+
+// Approximate centimetres per pixel, using the height from the survey.
+// From the nose (or ear) down to the ankle is roughly 88% of a person's height.
+function cmPerPixel(topPoint, ankleY) {
+  const heightCm = Number(survey && survey.heightCm);
+  const pixels = Math.abs(ankleY - topPoint.y);
+  if (!heightCm || !pixels) return null;
+  return (heightCm * 0.88) / pixels;
+}
+
+// true when every point given is clearly visible
+const seen = (...pts) => pts.every((pt) => pt.seen >= GOOD_SEEN);
+
+// Measures whatever parts of the body are visible.
+// (Sitting close to a laptop? You'll get the head and shoulder measures;
+// step back to also get hips, knees and the cm estimates.)
+function measureFront(p) {
+  const m = {};
+  const shouldersSeen = seen(p.leftShoulder, p.rightShoulder);
+  const hipsSeen = seen(p.leftHip, p.rightHip);
+  const shoulderWidth = distance(p.leftShoulder, p.rightShoulder);
+  const hipWidth = distance(p.leftHip, p.rightHip);
+  if (shouldersSeen) m.shoulderTilt = tiltFromFlat(p.leftShoulder, p.rightShoulder);
+  if (hipsSeen) m.hipTilt = tiltFromFlat(p.leftHip, p.rightHip);
+  if (shouldersSeen && hipsSeen) m.trunkLean = tiltFromVertical(p.pelvis, p.shoulderMid);
+  if (shouldersSeen && seen(p.nose)) m.headOffset = (Math.abs(p.nose.x - p.shoulderMid.x) / shoulderWidth) * 100;
+  if (seen(p.leftEar, p.rightEar)) m.headTilt = tiltFromFlat(p.leftEar, p.rightEar);
+  const feetSeen = shouldersSeen && hipsSeen && seen(p.nose, p.leftKnee, p.rightKnee, p.leftAnkle, p.rightAnkle);
+  if (feetSeen) {
+    const ankleMid = mid(p.leftAnkle, p.rightAnkle);
+    m.weightShift = (Math.abs(p.pelvis.x - ankleMid.x) / hipWidth) * 100;
+    m.stanceWidth = (distance(p.leftAnkle, p.rightAnkle) / hipWidth) * 100;
+    m.leftShin = tiltFromVertical(p.leftAnkle, p.leftKnee);
+    m.rightShin = tiltFromVertical(p.rightAnkle, p.rightKnee);
+    m.leftKnee = jointAngle(p.leftHip, p.leftKnee, p.leftAnkle);
+    m.rightKnee = jointAngle(p.rightHip, p.rightKnee, p.rightAnkle);
+    const scale = cmPerPixel(p.nose, ankleMid.y);
+    if (scale) {
+      m.shoulderDropCm = Math.abs(p.leftShoulder.y - p.rightShoulder.y) * scale;
+      m.hipDropCm = Math.abs(p.leftHip.y - p.rightHip.y) * scale;
+      m.shoulderWidthCm = shoulderWidth * scale;
+    }
+  }
+  return Object.keys(m).length ? m : null;
+}
+
+function measureSide(s) {
+  const m = {};
+  if (seen(s.ear, s.shoulder)) m.forwardHead = tiltFromVertical(s.shoulder, s.ear);
+  if (seen(s.hip, s.shoulder)) m.trunkForward = tiltFromVertical(s.hip, s.shoulder);
+  // The straight line needs the ankle; distances need ear-to-ankle height
+  if (seen(s.ear, s.shoulder, s.hip, s.ankle)) {
+    const height = Math.abs(s.ankle.y - s.ear.y);
+    // How far forward of the ankle line a point sits (in pixels)
+    const ahead = (pt) => (pt.x - s.ankle.x) * s.forward;
+    m.shoulderOffset = Math.abs(ahead(s.shoulder) / height) * 100;
+    m.hipOffset = Math.abs(ahead(s.hip) / height) * 100;
+    m.earOffset = Math.abs(ahead(s.ear) / height) * 100;
+    if (seen(s.knee)) m.sideKnee = jointAngle(s.hip, s.knee, s.ankle);
+    // Where does the body's weight line land on the foot? 0% = heel, 100% = toes
+    if (seen(s.heel, s.toe)) {
+      const footLength = Math.abs(s.toe.x - s.heel.x);
+      if (footLength > 0) {
+        const alongFoot = (pt) => ((pt.x - s.heel.x) * s.forward / footLength) * 100;
+        m.shoulderOverFoot = alongFoot(s.shoulder);
+        m.hipOverFoot = alongFoot(s.hip);
+      }
+    }
+    const scale = cmPerPixel(s.ear, s.ankle.y);
+    if (scale) {
+      m.earOffsetCm = Math.abs(ahead(s.ear)) * scale;
+      m.shoulderOffsetCm = Math.abs(ahead(s.shoulder)) * scale;
+      m.hipOffsetCm = Math.abs(ahead(s.hip)) * scale;
+    }
+  }
+  return Object.keys(m).length ? m : null;
+}
+
+// Names and units for every measurement.
+// flag: true = compared with a threshold; false = recorded as extra detail only.
+const MEASURES = {
+  shoulderTilt:     { label: "Shoulder tilt",                  unit: "°",     flag: true },
+  hipTilt:          { label: "Hip tilt",                       unit: "°",     flag: true },
+  trunkLean:        { label: "Body side lean",                 unit: "°",     flag: true },
+  headOffset:       { label: "Head off-centre",                unit: "%",     flag: true },
+  forwardHead:      { label: "Forward head",                   unit: "°",     flag: true },
+  shoulderOffset:   { label: "Shoulder off the line",          unit: "%",     flag: true },
+  hipOffset:        { label: "Hip off the line",               unit: "%",     flag: true },
+  headTilt:         { label: "Head tilt (ear to ear)",         unit: "°",     flag: false },
+  shoulderDropCm:   { label: "One shoulder lower by",          unit: " ≈ cm", flag: false },
+  hipDropCm:        { label: "One hip lower by",               unit: " ≈ cm", flag: false },
+  shoulderWidthCm:  { label: "Shoulder width",                 unit: " ≈ cm", flag: false },
+  weightShift:      { label: "Hips shifted from feet centre",  unit: "%",     flag: false },
+  leftKnee:         { label: "Left knee angle (180 = straight)",  unit: "°",  flag: false },
+  rightKnee:        { label: "Right knee angle (180 = straight)", unit: "°",  flag: false },
+  earOffset:        { label: "Ear off the line",               unit: "%",     flag: false },
+  earOffsetCm:      { label: "Ear off the line",               unit: " ≈ cm", flag: false },
+  shoulderOffsetCm: { label: "Shoulder off the line",          unit: " ≈ cm", flag: false },
+  hipOffsetCm:      { label: "Hip off the line",               unit: " ≈ cm", flag: false },
+  trunkForward:     { label: "Upper body leaning forward",     unit: "°",     flag: false },
+  sideKnee:         { label: "Knee angle (180 = straight)",    unit: "°",     flag: false },
+  stanceWidth:      { label: "Feet apart (% of hip width)",    unit: "%",     flag: false },
+  leftShin:         { label: "Left shin tilt",                 unit: "°",     flag: false },
+  rightShin:        { label: "Right shin tilt",                unit: "°",     flag: false },
+  shoulderOverFoot: { label: "Shoulder over foot (0 heel, 100 toes)", unit: "%", flag: false },
+  hipOverFoot:      { label: "Hip over foot (0 heel, 100 toes)",      unit: "%", flag: false },
+};
+
+function threshold(key) {
+  return Number($("t-" + key).value);
+}
+
+function judge(measurements) {
+  const rows = Object.entries(measurements).map(([key, value]) => {
+    const flagged = MEASURES[key].flag ? value > threshold(key) : false;
+    return { key, value: round1(value), limit: MEASURES[key].flag ? threshold(key) : null, flagged };
+  });
+  const flags = rows.filter((r) => r.flagged).length;
+  return { rows, flags, suggest: flags >= threshold("flagsNeeded") };
+}
+
+// ---------- Drawing the dots and lines ----------
+
+function line(a, b, dashed = false) {
+  ctx.beginPath();
+  ctx.setLineDash(dashed ? [10, 14] : []);
+  ctx.moveTo(a.x, a.y);
+  ctx.lineTo(b.x, b.y);
+  ctx.stroke();
+}
+
+function dot(p, r) {
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawFront(p) {
+  const size = canvas.width / 60;
+  ctx.lineWidth = size * 0.8;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = LINE_COLOUR;
+  line(p.leftShoulder, p.neck); line(p.rightShoulder, p.neck);
+  line(p.neck, p.chest); line(p.chest, p.pelvis);
+  line(p.leftShoulder, p.leftElbow); line(p.leftElbow, p.leftWrist);
+  line(p.rightShoulder, p.rightElbow); line(p.rightElbow, p.rightWrist);
+  line(p.pelvis, p.leftKnee); line(p.pelvis, p.rightKnee);
+  line(p.leftKnee, p.leftAnkle); line(p.rightKnee, p.rightAnkle);
+  // Extra lines: sides of the body, hands and feet
+  const both = (a, b) => { if (a.seen >= GOOD_SEEN && b.seen >= GOOD_SEEN) line(a, b); };
+  both(p.leftShoulder, p.leftHip); both(p.rightShoulder, p.rightHip); both(p.leftHip, p.rightHip);
+  both(p.leftWrist, p.leftIndex); both(p.rightWrist, p.rightIndex);
+  both(p.leftAnkle, p.leftHeel); both(p.leftHeel, p.leftToe); both(p.leftToe, p.leftAnkle);
+  both(p.rightAnkle, p.rightHeel); both(p.rightHeel, p.rightToe); both(p.rightToe, p.rightAnkle);
+  ctx.fillStyle = DOT_COLOUR;
+  [p.neck, p.leftShoulder, p.rightShoulder, p.chest, p.pelvis, p.leftHip, p.rightHip,
+   p.leftElbow, p.rightElbow, p.leftWrist, p.rightWrist,
+   p.leftKnee, p.rightKnee, p.leftAnkle, p.rightAnkle]
+    .filter((pt) => pt.seen >= GOOD_SEEN)
+    .forEach((pt) => dot(pt, size));
+  // Smaller dots for the face, fingers, heels and toes
+  [p.nose, p.leftEye, p.rightEye, p.leftEar, p.rightEar, p.mouthLeft, p.mouthRight,
+   p.leftIndex, p.rightIndex, p.leftHeel, p.rightHeel, p.leftToe, p.rightToe]
+    .filter((pt) => pt.seen >= GOOD_SEEN)
+    .forEach((pt) => dot(pt, size * 0.6));
+}
+
+function drawSide(s) {
+  const size = canvas.width / 60;
+  // Red dotted "plumb line": straight up from the ankle
+  ctx.strokeStyle = DOT_COLOUR;
+  ctx.lineWidth = size * 0.6;
+  if (s.ankle.seen >= GOOD_SEEN) line({ x: s.ankle.x, y: canvas.height }, { x: s.ankle.x, y: 0 }, true);
+  // Blue body line: ear -> shoulder -> hip -> knee -> ankle
+  ctx.strokeStyle = LINE_COLOUR;
+  ctx.lineWidth = size * 0.8;
+  ctx.lineCap = "round";
+  line(s.ear, s.shoulder); line(s.shoulder, s.hip); line(s.hip, s.knee); line(s.knee, s.ankle);
+  // Circle around the head
+  ctx.beginPath();
+  ctx.arc(s.ear.x, s.ear.y, distance(s.ear, s.nose) * 1.6, 0, Math.PI * 2);
+  ctx.stroke();
+  // Extra lines: arm and foot
+  const both = (a, b) => { if (a.seen >= GOOD_SEEN && b.seen >= GOOD_SEEN) line(a, b); };
+  both(s.shoulder, s.elbow); both(s.elbow, s.wrist);
+  both(s.ankle, s.heel); both(s.heel, s.toe); both(s.toe, s.ankle);
+  ctx.fillStyle = DOT_COLOUR;
+  [s.ear, s.shoulder, s.hip, s.knee, s.ankle, s.elbow, s.wrist]
+    .filter((pt) => pt.seen >= GOOD_SEEN)
+    .forEach((pt) => dot(pt, size));
+  [s.eye, s.nose, s.heel, s.toe]
+    .filter((pt) => pt.seen >= GOOD_SEEN)
+    .forEach((pt) => dot(pt, size * 0.6));
+}
+
+// ---------- Showing results on the page ----------
+
+function view() {
+  return document.querySelector('input[name="view"]:checked').value;
+}
+
+function showResult(measurements, isSnapshot) {
+  $("result-empty").hidden = Boolean(measurements);
+  $("result").hidden = !measurements;
+  if (!measurements) return;
+
+  const verdict = judge(measurements);
+  $("measure-rows").innerHTML = "";
+  for (const r of verdict.rows) {
+    const tr = document.createElement("tr");
+    const m = MEASURES[r.key];
+    [m.label, `${r.value}${m.unit}`, r.limit === null ? "—" : `${r.limit}${m.unit}`].forEach((text) => {
+      const td = document.createElement("td");
+      td.textContent = text;
+      tr.append(td);
+    });
+    const status = document.createElement("td");
+    if (r.limit === null) {
+      status.textContent = "info";
+      status.className = "info";
+    } else {
+      status.textContent = r.flagged ? "Above" : "OK";
+      status.className = r.flagged ? "flag" : "ok";
+    }
+    tr.append(status);
+    $("measure-rows").append(tr);
+  }
+
+  const headline = $("result-headline");
+  headline.textContent = verdict.suggest
+    ? `${verdict.flags} flag(s): could be invited to a BalanceStep trial`
+    : `${verdict.flags} flag(s): no trial suggested at these thresholds`;
+  headline.classList.toggle("is-flagged", verdict.suggest);
+  $("result-title").textContent = isSnapshot ? "Snapshot result" : "Live measurements";
+}
+
+function setStatus(text) {
+  $("camera-status").textContent = text;
+}
+
+// ---------- The main loop: runs for every video frame ----------
+
+function loop() {
+  if (!running) return;
+  if (!frozen && video.currentTime !== lastVideoTime && video.readyState >= 2) {
+    lastVideoTime = video.currentTime;
+    const result = landmarker.detectForVideo(video, performance.now());
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const lms = result.landmarks && result.landmarks[0];
+    let measurements = null;
+    if (lms) {
+      if (view() === "front") {
+        const p = frontPoints(lms);
+        drawFront(p);
+        measurements = measureFront(p);
+      } else {
+        const s = sidePoints(lms);
+        drawSide(s);
+        measurements = measureSide(s);
+      }
+    }
+
+    const allKeys = view() === "front"
+      ? ["shoulderTilt", "hipTilt", "trunkLean", "headOffset"]
+      : ["forwardHead", "shoulderOffset", "hipOffset"];
+    if (!lms) setStatus("No person found. Step back so your body is in the picture.");
+    else if (!measurements) setStatus("Partly visible. Make sure at least your head and shoulders are in view.");
+    else if (allKeys.some((k) => measurements[k] === undefined)) setStatus("Tracking part of the body. Step back until head to feet are in view to get every measurement.");
+    else setStatus("Tracking the whole body.");
+
+    // While taking a snapshot, collect about 30 frames (around 1 second)
+    if (collecting && measurements) {
+      collecting.push(measurements);
+      if (collecting.length >= 30) finishSnapshot();
+    }
+
+    // Update the numbers 4 times a second so they are readable
+    if (!collecting && !frozen && performance.now() - lastPanelUpdate > 250) {
+      lastPanelUpdate = performance.now();
+      showResult(measurements, false);
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+// ---------- Snapshot ("freeze") ----------
+
+function startSnapshot() {
+  let count = 3;
+  const box = $("countdown");
+  box.hidden = false;
+  box.textContent = count;
+  $("snap-button").disabled = true;
+  const timer = setInterval(() => {
+    count -= 1;
+    if (count > 0) {
+      box.textContent = count;
+    } else {
+      clearInterval(timer);
+      box.hidden = true;
+      collecting = [];
+      setStatus("Hold still, measuring...");
+    }
+  }, 1000);
+}
+
+function finishSnapshot() {
+  // Average every measurement over the collected frames
+  const average = {};
+  const keys = new Set(collecting.flatMap((m) => Object.keys(m)));
+  for (const key of keys) {
+    const values = collecting.filter((m) => m[key] !== undefined).map((m) => m[key]);
+    // Only keep a measure if it was seen in at least half the frames
+    if (values.length >= collecting.length / 2) {
+      average[key] = values.reduce((sum, v) => sum + v, 0) / values.length;
+    }
+  }
+  collecting = null;
+  freezeWith(average);
+}
+
+// Freeze the result (from the camera, a video file or a photo)
+function freezeWith(measurements) {
+  frozen = true;
+  video.pause();
+  snapshot = { view: view(), measurements, choice: "", savedIndex: null };
+  showResult(measurements, true);
+  $("save-area").hidden = false;
+  $("save-code").textContent = survey ? survey.code : "";
+  $("save-message").textContent = "";
+  setStatus("Snapshot frozen. Read the explanation below, then save.");
+  startAssistant();
+}
+
+function backToLive() {
+  frozen = false;
+  snapshot = null;
+  $("save-area").hidden = true;
+  $("assistant").hidden = true;
+  if (running) {
+    $("snap-button").disabled = false;
+    video.play();
+  } else {
+    setStatus("Turn on the camera, or submit another photo or video.");
+  }
+}
+
+// ---------- Camera on / off / switch ----------
+
+async function loadModel() {
+  setStatus("Loading the body-tracking model (first time can take a few seconds)...");
+  const files = await FilesetResolver.forVisionTasks(WASM_URL);
+  const options = (delegate) => ({
+    baseOptions: { modelAssetPath: MODEL_URL, delegate },
+    runningMode: "VIDEO",
+    numPoses: 1,
+  });
+  try {
+    return await PoseLandmarker.createFromOptions(files, options("GPU"));
+  } catch (error) {
+    // Some devices can't use the graphics chip, so fall back to the processor
+    return await PoseLandmarker.createFromOptions(files, options("CPU"));
+  }
+}
+
+async function startCamera() {
+  if (!survey) {
+    setStatus("Please complete the survey (step 1) first.");
+    return;
+  }
+  if (!window.isSecureContext || !navigator.mediaDevices) {
+    setStatus("The camera only works on an https:// page or localhost. See the steps Claude sent.");
+    return;
+  }
+  try {
+    if (!landmarker) landmarker = await loadModel();
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: facing, width: { ideal: 720 }, height: { ideal: 960 } },
+      audio: false,
+    });
+    video.srcObject = stream;
+    await video.play();
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    stage.style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
+    stage.classList.toggle("mirrored", facing === "user");
+    $("stage-placeholder").hidden = true;
+    $("camera-button").textContent = "Turn off camera";
+    $("switch-button").disabled = false;
+    $("snap-button").disabled = false;
+    running = true;
+    frozen = false;
+    requestAnimationFrame(loop);
+  } catch (error) {
+    setStatus("Could not start the camera: " + error.message + ". Check that camera permission is allowed.");
+  }
+}
+
+function stopCamera() {
+  running = false;
+  collecting = null;
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  stream = null;
+  video.srcObject = null;
+  video.removeAttribute("src");
+  video.loop = false;
+  $("assistant").hidden = true;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  $("stage-placeholder").hidden = false;
+  $("camera-button").textContent = "Turn on camera";
+  $("switch-button").disabled = true;
+  $("snap-button").disabled = true;
+  $("save-area").hidden = true;
+  showResult(null);
+  setStatus("Camera is off.");
+}
+
+$("camera-button").addEventListener("click", () => (running ? stopCamera() : startCamera()));
+$("switch-button").addEventListener("click", async () => {
+  facing = facing === "user" ? "environment" : "user";
+  stopCamera();
+  await startCamera();
+});
+$("snap-button").addEventListener("click", startSnapshot);
+$("retake-button").addEventListener("click", backToLive);
+
+// ---------- Step 1: the survey before the camera ----------
+
+const SURVEY_KEY = "balancestep-posture-survey";
+
+// "safety: true" issues are outside the ethics plan, so the camera stays off
+const ISSUES = [
+  { key: "flatFeet",       label: "Flat feet" },
+  { key: "highArches",     label: "High arches" },
+  { key: "plantarFasciitis", label: "Plantar fasciitis (heel pain)" },
+  { key: "bunions",        label: "Bunions" },
+  { key: "kneePain",       label: "Knee pain" },
+  { key: "hipPain",        label: "Hip pain" },
+  { key: "lowerBackPain",  label: "Lower back pain" },
+  { key: "neckShoulderPain", label: "Neck or shoulder pain" },
+  { key: "scoliosis",      label: "Scoliosis (curved spine)" },
+  { key: "legLength",      label: "One leg longer than the other" },
+  { key: "painWalking",    label: "Pain when standing or walking", safety: true },
+  { key: "recentInjury",   label: "Foot, leg or back injury in the last 6 months", safety: true },
+  { key: "balance",        label: "Balance problems or falls", safety: true },
+];
+const ANSWERS = ["No", "Might have", "Diagnosed"];
+
+// Build the issue table: one row per issue, three choices each
+for (const issue of ISSUES) {
+  const tr = document.createElement("tr");
+  const name = document.createElement("td");
+  name.textContent = issue.label;
+  tr.append(name);
+  ANSWERS.forEach((answer, i) => {
+    const td = document.createElement("td");
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "issue-" + issue.key;
+    input.value = answer;
+    input.checked = i === 0;
+    input.setAttribute("aria-label", `${issue.label}: ${answer}`);
+    td.append(input);
+    tr.append(td);
+  });
+  $("issue-rows").append(tr);
+}
+
+const surveyForm = $("survey-form");
+
+function readSurvey() {
+  const data = new FormData(surveyForm);
+  const issues = {};
+  for (const issue of ISSUES) issues[issue.key] = data.get("issue-" + issue.key) || "No";
+  return {
+    code: (data.get("participant") || "").trim(),
+    ageGroup: data.get("ageGroup") || "",
+    heightCm: data.get("heightCm") || "",
+    weightKg: data.get("weightKg") || "",
+    gender: data.get("gender") || "",
+    issues,
+    consent: data.get("consent") === "on",
+  };
+}
+
+function fillSurvey(saved) {
+  surveyForm.participant.value = saved.code || "";
+  surveyForm.ageGroup.value = saved.ageGroup || "";
+  surveyForm.heightCm.value = saved.heightCm || "";
+  surveyForm.weightKg.value = saved.weightKg || "";
+  const g = surveyForm.querySelector(`input[name="gender"][value="${saved.gender}"]`);
+  if (g) g.checked = true;
+  for (const issue of ISSUES) {
+    const box = surveyForm.querySelector(`input[name="issue-${issue.key}"][value="${(saved.issues || {})[issue.key]}"]`);
+    if (box) box.checked = true;
+  }
+  surveyForm.consent.checked = Boolean(saved.consent);
+}
+
+function hasSafetyIssue(answers) {
+  return ISSUES.some((i) => i.safety && answers.issues[i.key] !== "No");
+}
+
+// Show the warning as soon as a safety issue is picked
+surveyForm.addEventListener("change", () => {
+  $("safety-warning").hidden = !hasSafetyIssue(readSurvey());
+});
+
+function handleSurvey(event) {
+  if (event) event.preventDefault();
+  const answers = readSurvey();
+  const msg = $("survey-message");
+  msg.classList.add("is-error");
+  survey = null;
+  $("camera-button").disabled = true;
+  if (running) stopCamera();
+
+  if (!answers.code) { msg.textContent = "Please enter a participant code (like P3), not a name."; return; }
+  if (!answers.consent) { msg.textContent = "Please tick the consent box first."; return; }
+  if (hasSafetyIssue(answers)) {
+    $("safety-warning").hidden = false;
+    msg.textContent = "The camera check is not available for this participant (see the note above).";
+    return;
+  }
+
+  survey = answers;
+  try { localStorage.setItem(SURVEY_KEY, JSON.stringify(answers)); } catch (e) { /* ignore */ }
+  msg.classList.remove("is-error");
+  msg.textContent = answers.heightCm
+    ? "Survey saved. You can turn on the camera now."
+    : "Survey saved. Without a height, the ≈ cm measurements will be skipped.";
+  $("camera-button").disabled = false;
+  setStatus('Press "Turn on camera" to start.');
+  $("camera-card").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// The button saves the survey. Pressing Enter in a box does the same.
+$("survey-submit").addEventListener("click", handleSurvey);
+surveyForm.addEventListener("submit", handleSurvey);
+
+function surveyText(sv) {
+  if (!sv) return "";
+  const issues = ISSUES.filter((i) => sv.issues[i.key] !== "No")
+    .map((i) => `${i.label} (${sv.issues[i.key].toLowerCase()})`);
+  return [
+    sv.ageGroup, sv.heightCm && `${sv.heightCm} cm`, sv.weightKg && `${sv.weightKg} kg`, sv.gender,
+    issues.length ? "Issues: " + issues.join(", ") : "No issues listed",
+  ].filter(Boolean).join(" · ");
+}
+
+// ---------- Submitting a photo or video (checked on this device) ----------
+
+$("file-input").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  event.target.value = ""; // lets the same file be picked again later
+  if (!file) return;
+  if (!survey) { setStatus("Please complete the survey (step 1) first."); return; }
+
+  if (running) stopCamera();
+  setStatus("Loading...");
+  try {
+    if (!landmarker) landmarker = await loadModel();
+  } catch (error) {
+    setStatus("Could not load the body-tracking model: " + error.message);
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  stage.classList.remove("mirrored");
+  $("stage-placeholder").hidden = true;
+  $("save-area").hidden = true;
+  $("assistant").hidden = true;
+
+  if (file.type.startsWith("video/")) {
+    // A video file plays in a loop with live tracking, just like the camera
+    video.srcObject = null;
+    video.src = url;
+    video.loop = true;
+    await video.play();
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    stage.style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
+    running = true;
+    frozen = false;
+    $("snap-button").disabled = false;
+    $("camera-button").textContent = "Stop";
+    requestAnimationFrame(loop);
+    return;
+  }
+
+  // A photo: draw it, find the body once, and freeze the result
+  const img = new Image();
+  img.onload = () => {
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    stage.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
+    ctx.drawImage(img, 0, 0);
+    const result = landmarker.detectForVideo(img, performance.now());
+    const lms = result.landmarks && result.landmarks[0];
+    let measurements = null;
+    if (lms) {
+      if (view() === "front") {
+        const p = frontPoints(lms);
+        drawFront(p);
+        measurements = measureFront(p);
+      } else {
+        const sp = sidePoints(lms);
+        drawSide(sp);
+        measurements = measureSide(sp);
+      }
+    }
+    URL.revokeObjectURL(url);
+    if (!measurements) {
+      setStatus("Couldn't see the whole body in that photo. Try one with head to feet in view.");
+      return;
+    }
+    freezeWith(measurements);
+  };
+  img.src = url;
+});
+
+// ---------- The BalanceStep assistant ----------
+// Writes a friendly explanation from the numbers, then asks if the
+// person would like to try BalanceStep. It runs on this device only.
+
+function explain(key, value, m) {
+  const v = round1(value);
+  const cm = (k) => (m[k] !== undefined ? ` (about ${round1(m[k])} cm)` : "");
+  const lines = {
+    shoulderTilt: `Your shoulders were tilted about ${v}°, so one shoulder sat a little lower than the other${cm("shoulderDropCm")}.`,
+    hipTilt: `Your hips were tilted about ${v}°, so one hip sat a little lower${cm("hipDropCm")}.`,
+    trunkLean: `Your upper body leaned about ${v}° to one side.`,
+    headOffset: `Your head was ${v}% off the centre of your shoulders.`,
+    forwardHead: `Your head was tilted about ${v}° forward of your shoulders.` +
+      (m.earOffsetCm !== undefined ? ` Your ear sat about ${round1(m.earOffsetCm)} cm ahead of the straight line.` : ""),
+    shoulderOffset: `Your shoulders were ${v}% of your height ahead of the straight line${cm("shoulderOffsetCm")}.`,
+    hipOffset: `Your hips were ${v}% of your height off the straight line${cm("hipOffsetCm")}.`,
+  };
+  return lines[key];
+}
+
+function say(text, who = "bot", extraClass = "") {
+  const bubble = document.createElement("p");
+  bubble.className = `bubble ${who} ${extraClass}`;
+  bubble.textContent = text;
+  $("chat").append(bubble);
+}
+
+function askChoice() {
+  const box = $("choice-buttons");
+  box.innerHTML = "";
+  const options = [
+    ["Yes, I'd like to try it", "Yes"],
+    ["No thanks", "No"],
+    ["Not sure, tell me more", "Not sure"],
+  ];
+  for (const [label, value] of options) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = value === "Yes" ? "button button-primary" : "button button-secondary";
+    btn.textContent = label;
+    btn.addEventListener("click", () => answer(value, label));
+    box.append(btn);
+  }
+}
+
+function answer(value, label) {
+  say(label, "me");
+  $("choice-buttons").innerHTML = "";
+  if (value === "Not sure") {
+    say("A BalanceStep trial takes about 20 minutes. You wear the insole in your own shoe, stand still for 10 seconds, then walk normally for 3 short trials. You can stop at any time, and your name is never used.");
+    say("Would you like to try it?");
+    askChoice();
+    return;
+  }
+  snapshot.choice = value;
+  if (value === "Yes") {
+    say("Great! Your answer is saved with your results. The researcher will follow up through the adult supervisor to arrange a trial.");
+  } else {
+    say("No problem at all. Your answer is saved, and nothing else happens.");
+  }
+  // If the result was already saved, add the choice to it
+  if (snapshot.savedIndex !== null) {
+    const list = loadSaved();
+    if (list[snapshot.savedIndex]) {
+      list[snapshot.savedIndex].choice = value;
+      storeSaved(list);
+      renderSaved();
+    }
+  } else {
+    say('Press "Save numbers" above to keep your results and your answer.', "bot", "small");
+  }
+}
+
+function startAssistant() {
+  const m = snapshot.measurements;
+  const verdict = judge(m);
+  $("chat").innerHTML = "";
+  $("assistant").hidden = false;
+
+  say(`Hi ${survey ? survey.code : "there"}! I looked at your ${snapshot.view} view.`);
+
+  const flagged = verdict.rows.filter((r) => r.flagged);
+  if (flagged.length) {
+    say(`${flagged.length} measurement${flagged.length > 1 ? "s were" : " was"} above the project's thresholds:`);
+    flagged.forEach((r) => say(explain(r.key, r.value, m)));
+  } else {
+    say("All your measurements were inside the project's thresholds.");
+  }
+
+  if (survey) {
+    const issues = ISSUES.filter((i) => survey.issues[i.key] !== "No")
+      .map((i) => `${i.label.toLowerCase()} (${survey.issues[i.key].toLowerCase()})`);
+    if (issues.length) say(`You also mentioned: ${issues.join(", ")}.`);
+  }
+
+  say(verdict.suggest
+    ? "Based on these numbers, you could be a good fit to try a BalanceStep insole in the study."
+    : "Your numbers didn't reach the trial suggestion, but you're still welcome to join if you'd like.");
+  say("This is not a diagnosis. If anything hurts or worries you, please talk to a doctor or physiotherapist.", "bot", "small");
+  say("Would you like to try a BalanceStep insole?");
+  askChoice();
+  $("assistant").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// ---------- Saving numbers (never pictures) ----------
+
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || []; } catch (e) { return []; }
+}
+
+function storeSaved(list) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
+}
+
+function measurementText(m) {
+  return Object.entries(m)
+    .filter(([k]) => MEASURES[k])
+    .map(([k, v]) => `${MEASURES[k].label} ${round1(v)}${MEASURES[k].unit}`)
+    .join(", ");
+}
+
+function renderSaved() {
+  const list = loadSaved();
+  const body = $("saved-rows");
+  body.innerHTML = "";
+  for (const r of list) {
+    const tr = document.createElement("tr");
+    [r.code, r.date, r.view, surveyText(r.survey), measurementText(r.measurements), r.flags, r.suggest ? "Yes" : "No", r.choice || "Not answered"]
+      .forEach((text) => {
+        const td = document.createElement("td");
+        td.textContent = text;
+        tr.append(td);
+      });
+    body.append(tr);
+  }
+  $("saved-empty").hidden = list.length > 0;
+}
+
+$("save-button").addEventListener("click", () => {
+  const msg = $("save-message");
+  msg.classList.add("is-error");
+  if (!snapshot) { msg.textContent = "Take a snapshot first."; return; }
+  if (!survey || !survey.consent) { msg.textContent = "Please complete the survey (with consent) first."; return; }
+
+  const verdict = judge(snapshot.measurements);
+  const list = loadSaved();
+  list.push({
+    code: survey.code,
+    date: new Date().toLocaleString(),
+    view: snapshot.view,
+    survey: { ...survey },
+    measurements: snapshot.measurements,
+    thresholds: Object.fromEntries(verdict.rows.filter((r) => r.limit !== null).map((r) => [r.key, r.limit])),
+    flags: verdict.flags,
+    suggest: verdict.suggest,
+    choice: snapshot.choice || "",
+  });
+  snapshot.savedIndex = list.length - 1;
+  if (storeSaved(list)) {
+    msg.classList.remove("is-error");
+    msg.textContent = "Saved (numbers and survey answers only, on this device).";
+    renderSaved();
+  } else {
+    msg.textContent = "This browser blocked saving (private browsing?).";
+  }
+});
+
+$("export-button").addEventListener("click", () => {
+  const list = loadSaved();
+  const keys = Object.keys(MEASURES);
+  const header = [
+    "code", "date", "view", "ageGroup", "heightCm", "weightKg", "gender",
+    ...ISSUES.map((i) => "issue_" + i.key),
+    ...keys.map((k) => k), "flags", "suggestTrial", "wantsBalanceStep",
+  ];
+  const rows = list.map((r) => {
+    const sv = r.survey || { issues: {} };
+    return [
+      r.code, r.date, r.view, sv.ageGroup || "", sv.heightCm || "", sv.weightKg || "", sv.gender || "",
+      ...ISSUES.map((i) => (sv.issues || {})[i.key] || ""),
+      ...keys.map((k) => (r.measurements[k] === undefined ? "" : round1(r.measurements[k]))),
+      r.flags, r.suggest ? "yes" : "no", r.choice || "",
+    ];
+  });
+  const csv = [header, ...rows]
+    .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+    .join("\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  link.download = "balancestep-posture.csv";
+  link.click();
+});
+
+$("clear-saved-button").addEventListener("click", () => {
+  if (!window.confirm("Delete all saved posture results on this device?")) return;
+  storeSaved([]);
+  renderSaved();
+});
+
+// ---------- When the page opens ----------
+
+// Bring back the last survey, or fill in what the Setup page already knows.
+// The person still presses "Save survey and continue" to confirm it.
+try {
+  const lastSurvey = JSON.parse(localStorage.getItem(SURVEY_KEY));
+  const profile = JSON.parse(localStorage.getItem(PROFILE_KEY));
+  if (lastSurvey) {
+    fillSurvey(lastSurvey);
+  } else if (profile) {
+    fillSurvey({ code: profile.nickname, weightKg: profile.bodyWeightKg, consent: profile.consent, issues: {} });
+  }
+} catch (e) { /* nothing saved yet */ }
+
+renderSaved();
+
+  </script>
+</body>
+</html>
