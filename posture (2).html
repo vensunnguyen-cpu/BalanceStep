@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Posture Check | BalanceStep</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="posture.css?v=5">
+</head>
+<body>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main">
+      <a class="brand" href="index.html" aria-label="BalanceStep home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <ellipse cx="11" cy="20" rx="5" ry="8" />
+          <ellipse cx="21" cy="12" rx="5" ry="8" />
+        </svg>
+        <span>BalanceStep</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html#about-project">Project</a></li>
+        <li><a href="setup.html">Setup</a></li>
+        <li><a href="posture.html" aria-current="page">Posture</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <p class="eyebrow">Posture check</p>
+      <h1 class="page-title">Camera posture check</h1>
+      <p class="lead">
+        Live motion capture: the camera tracks dots on the body (head, neck,
+        shoulders, spine, hips, knees, ankles) in real time and measures simple
+        posture signs as you stand. It helps choose who to invite for a
+        BalanceStep insole trial. It does not diagnose anything.
+      </p>
+      <p class="note">
+        The video never leaves this device. Only the numbers are saved, and only
+        if you tick the consent box.
+      </p>
+
+      <!-- Shows only if posture.js did not load (posture.js hides it) -->
+      <p id="script-check" class="note warning">
+        The page script (posture.js) hasn't loaded, so the survey and camera
+        won't work. Make sure a file named exactly <strong>posture.js</strong>
+        is uploaded next to this page, wait a minute, then refresh.
+      </p>
+
+      <!-- ============ STEP 1: SURVEY BEFORE THE CAMERA ============ -->
+      <form id="survey-form" class="card form" novalidate onsubmit="return false;">
+        <h2 class="card-title"><span class="step-number">1</span> Before the camera: quick survey</h2>
+        <p class="hint">Use a participant code, never a full name. Every question except the code and consent can be skipped.</p>
+
+        <div class="field field-row">
+          <div>
+            <label for="participant">Participant code</label>
+            <input id="participant" name="participant" type="text" maxlength="30" placeholder="e.g. P3">
+          </div>
+          <div>
+            <label for="ageGroup">Age group</label>
+            <select id="ageGroup" name="ageGroup">
+              <option value="">Prefer not to say</option>
+              <option>Under 13</option>
+              <option>13 to 17</option>
+              <option>18 to 39</option>
+              <option>40 to 64</option>
+              <option>65 or older</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field field-row">
+          <div>
+            <label for="heightCm">Height (cm)</label>
+            <input id="heightCm" name="heightCm" type="number" min="80" max="230" step="0.5" placeholder="e.g. 172">
+            <p class="hint">Needed to turn some measurements into approximate centimetres.</p>
+          </div>
+          <div>
+            <label for="weightKg">Weight (kg, optional)</label>
+            <input id="weightKg" name="weightKg" type="number" min="20" max="250" step="0.5" placeholder="Optional">
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>Gender</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="gender" value="Female"> Female</label>
+            <label class="choice"><input type="radio" name="gender" value="Male"> Male</label>
+            <label class="choice"><input type="radio" name="gender" value="Another gender"> Another gender</label>
+            <label class="choice"><input type="radio" name="gender" value="Prefer not to say"> Prefer not to say</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Issues you have, or think you might have</legend>
+          <p class="hint">"Diagnosed" means a doctor or health professional told you. "Might have" means you notice it but it hasn't been checked.</p>
+          <div class="table-scroll">
+            <table class="issue-table">
+              <thead><tr><th>Issue</th><th>No</th><th>Might have</th><th>Diagnosed</th></tr></thead>
+              <tbody id="issue-rows"></tbody>
+            </table>
+          </div>
+        </fieldset>
+
+        <p id="safety-warning" class="note warning" hidden>
+          Our ethics plan does not include people with pain when standing or
+          walking, a recent injury, or balance problems. Please don't do the
+          camera check today, and talk to a health professional about it.
+        </p>
+
+        <label class="consent">
+          <input id="consent" name="consent" type="checkbox">
+          This is me, or a signed consent form is on file for this person.
+        </label>
+        <p id="survey-message" class="form-message" role="status"></p>
+        <div class="button-row">
+          <button type="button" id="survey-submit" class="button button-primary">Save survey and continue</button>
+        </div>
+      </form>
+
+      <div class="posture-grid">
+
+        <!-- ============ STEP 2: CAMERA ============ -->
+        <section class="card camera-card" id="camera-card">
+          <h2 class="card-title"><span class="step-number">2</span> Camera</h2>
+          <div id="stage" class="stage">
+            <video id="video" playsinline muted></video>
+            <canvas id="overlay"></canvas>
+            <div id="countdown" class="countdown" hidden></div>
+            <div id="stage-placeholder" class="stage-placeholder">
+              <p>Camera is off</p>
+            </div>
+          </div>
+
+          <p id="camera-status" class="form-message" role="status">Fill in the survey first, then turn on the camera.</p>
+
+          <div class="view-toggle" role="radiogroup" aria-label="Which view">
+            <label class="choice"><input type="radio" name="view" value="front" checked> Front view</label>
+            <label class="choice"><input type="radio" name="view" value="side"> Side view</label>
+          </div>
+
+          <div class="button-row">
+            <button id="camera-button" class="button button-primary" type="button" disabled>Turn on camera</button>
+            <button id="switch-button" class="button button-secondary" type="button" disabled>Switch camera</button>
+            <button id="snap-button" class="button button-primary" type="button" disabled>Freeze snapshot</button>
+          </div>
+          <div class="button-row">
+            <label class="button button-secondary file-button" for="file-input">Or submit a photo or video</label>
+            <input id="file-input" type="file" accept="image/*,video/*" class="visually-hidden">
+          </div>
+          <p class="hint">Photos and videos are checked on this device. They are not uploaded or saved.</p>
+
+          <details class="howto">
+            <summary>How to stand for a good snapshot</summary>
+            <ol>
+              <li>Prop the phone or laptop at about waist height, 2 to 3 metres away.</li>
+              <li>Make sure the whole body, from head to feet, is in the picture.</li>
+              <li><strong>Front view:</strong> face the camera. <strong>Side view:</strong> turn sideways.</li>
+              <li>Stand relaxed, arms by your sides, looking straight ahead.</li>
+              <li>The dots and numbers update live. When you want to keep a result, press "Freeze snapshot": after a 3-second countdown it averages about one second of tracking and freezes the picture.</li>
+              <li><strong>Side view:</strong> the red dotted line is a straight up-and-down line through the ankle. Good alignment puts the ear, shoulder and hip close to it.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ RESULT ============ -->
+        <section class="card">
+          <h2 class="card-title" id="result-title">Live measurements</h2>
+          <div id="result-empty"><p class="hint">Turn on the camera and stand in view to see the measurements.</p></div>
+
+          <div id="result" hidden>
+            <p id="result-headline" class="result-headline"></p>
+            <table class="measure-table">
+              <thead><tr><th>Measure</th><th>Value</th><th>Threshold</th><th></th></tr></thead>
+              <tbody id="measure-rows"></tbody>
+            </table>
+            <p class="hint">
+              Measures marked "info" are recorded for your data but don't count as flags.
+              "≈ cm" values are estimates based on the height in the survey.
+              This screening helper only suggests who might be invited to try
+              BalanceStep. It does not diagnose and does not replace a health
+              professional.
+            </p>
+
+            <div id="save-area" hidden>
+            <p class="hint">Saved together with the survey answers for <strong id="save-code"></strong>.</p>
+            <p id="save-message" class="form-message" role="status"></p>
+            <div class="button-row">
+              <button id="save-button" class="button button-primary" type="button">Save numbers</button>
+              <button id="retake-button" class="button button-secondary" type="button">Back to live</button>
+            </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============ STEP 3: ASSISTANT ============ -->
+      <section class="card assistant" id="assistant" hidden>
+        <h2 class="card-title"><span class="step-number">3</span> Your results, explained</h2>
+        <p class="hint">
+          The BalanceStep assistant writes this from the measurements above, on
+          this device. It is not a doctor and not a live AI chat.
+        </p>
+        <div id="chat" class="chat" aria-live="polite"></div>
+        <div id="choice-buttons" class="button-row"></div>
+      </section>
+
+      <!-- ============ THRESHOLDS ============ -->
+      <section class="card">
+        <h2 class="card-title">Thresholds</h2>
+        <p>
+          A measure is flagged when it is <strong>above</strong> its threshold.
+          These are starting values for the project, <strong>not medical cut-offs</strong>.
+          Adjust them with your scientific supervisor, and use the same values
+          for everyone in your experiment.
+        </p>
+        <div class="threshold-grid">
+          <label>Shoulder tilt (degrees)<input id="t-shoulderTilt" type="number" step="0.5" value="3"></label>
+          <label>Hip tilt (degrees)<input id="t-hipTilt" type="number" step="0.5" value="3"></label>
+          <label>Body side lean (degrees)<input id="t-trunkLean" type="number" step="0.5" value="3"></label>
+          <label>Head off-centre (% of shoulder width)<input id="t-headOffset" type="number" step="1" value="10"></label>
+          <label>Forward head, side view (degrees)<input id="t-forwardHead" type="number" step="1" value="15"></label>
+          <label>Shoulder off the line, side view (% of height)<input id="t-shoulderOffset" type="number" step="0.5" value="5"></label>
+          <label>Hip off the line, side view (% of height)<input id="t-hipOffset" type="number" step="0.5" value="5"></label>
+          <label>Flags needed to suggest a trial<input id="t-flagsNeeded" type="number" step="1" min="1" max="4" value="2"></label>
+        </div>
+      </section>
+
+      <!-- ============ SAVED RESULTS ============ -->
+      <section class="card">
+        <h2 class="card-title">Saved results (this device only)</h2>
+        <div class="table-scroll">
+          <table class="measure-table">
+            <thead>
+              <tr><th>Code</th><th>Date</th><th>View</th><th>Survey</th><th>Measurements</th><th>Flags</th><th>Suggest trial?</th><th>Wants BalanceStep?</th></tr>
+            </thead>
+            <tbody id="saved-rows"></tbody>
+          </table>
+        </div>
+        <p id="saved-empty" class="hint">No saved results yet.</p>
+        <div class="button-row">
+          <button id="export-button" class="button button-primary" type="button">Export CSV</button>
+          <button id="clear-saved-button" class="button button-secondary" type="button">Delete all saved results</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>BalanceStep</strong> · A student-built science fair prototype</p>
+      <p class="footer-small">Not a medical device. It does not diagnose and does not replace a doctor.</p>
+    </div>
+  </footer>
+
+  <!-- type="module" lets this file import the pose-detection library -->
+  <script type="module" src="posture.js?v=5"></script>
+</body>
+</html>
