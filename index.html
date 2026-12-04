@@ -6,21 +6,223 @@
   <title>BalanceStep | Student-built foot-pressure screening prototype</title>
   <meta name="description" content="BalanceStep is a student-built smart insole that tests whether foot-pressure patterns can flag signs linked to common foot problems. It does not diagnose and does not replace a doctor.">
 
-  <!-- Fonts from Google Fonts (free) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <!-- All the colours and layout live in this file -->
+  <!-- Shared styles (also used by setup.html) -->
   <link rel="stylesheet" href="style.css">
+
+  <!-- Homepage-only styles live here, so you only upload ONE file -->
+  <style>
+    :root {
+      --navy: #0c1f33;
+      --navy-2: #13304d;
+      --coral: #ff6b57;
+      --amber: #ffb547;
+      --sky: #4cc3e0;
+      --violet: #7b6cf6;
+    }
+
+    /* ---------- Nav on top of the dark hero ---------- */
+    .site-header.dark {
+      background: rgba(12, 31, 51, 0.88);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .site-header.dark .brand { color: #fff; }
+    .site-header.dark .brand-mark { fill: var(--low); }
+    .site-header.dark .nav-links a { color: #c4d4e0; }
+    .site-header.dark .nav-links a:hover { color: #fff; }
+
+    /* ---------- Hero ---------- */
+    .hero-dark {
+      position: relative;
+      overflow: hidden;
+      padding: 88px 0 96px;
+      color: #fff;
+      background:
+        radial-gradient(600px 400px at 85% 20%, rgba(76,195,224,0.25), transparent 70%),
+        radial-gradient(500px 380px at 10% 90%, rgba(255,107,87,0.22), transparent 70%),
+        linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%);
+    }
+    .hero-dark .eyebrow { color: var(--low); }
+    .hero-dark h1 {
+      background: linear-gradient(90deg, #ffffff 0%, #b9f0e6 60%, #7cc6b8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-dark .slogan { color: var(--amber); }
+    .hero-dark .lead { color: #c4d4e0; }
+    .hero-dark .button-primary { background: var(--coral); }
+    .hero-dark .button-primary:hover { background: #e8523e; }
+    .hero-dark .button-secondary { border-color: rgba(255,255,255,0.5); color: #fff; }
+    .hero-dark .button-secondary:hover { background: rgba(255,255,255,0.1); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 0; padding: 0; list-style: none; }
+    .chips li {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #e2ecf3;
+    }
+
+    /* Glowing pressure-map card */
+    .map-card {
+      margin: 0;
+      padding: 26px 22px 18px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+      backdrop-filter: blur(6px);
+    }
+    .map-card svg { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; }
+    .map-card figcaption { text-align: center; font-size: 13px; color: #9fb4c4; margin-top: 10px; }
+    .legend { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: #c4d4e0; margin-top: 12px; }
+    .legend-bar { width: 140px; height: 8px; border-radius: 999px;
+      background: linear-gradient(90deg, #2a5d8a, var(--low), var(--amber), var(--coral)); }
+
+    /* ---------- Wave divider ---------- */
+    .wave { display: block; width: 100%; height: 60px; margin-top: -1px; }
+
+    /* ---------- Section headings ---------- */
+    .section-head { max-width: 680px; margin-bottom: 40px; }
+    .section-head p { color: var(--ink-soft); font-size: 18px; margin: 0; }
+
+    /* ---------- Problem + stats ---------- */
+    .split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: center; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .stat {
+      padding: 22px;
+      border-radius: 18px;
+      color: #fff;
+    }
+    .stat strong { display: block; font-family: "Manrope", sans-serif; font-size: 34px; line-height: 1.1; }
+    .stat span { font-size: 15px; opacity: 0.92; }
+    .stat-1 { background: linear-gradient(135deg, #0e7c7b, #19a39a); }
+    .stat-2 { background: linear-gradient(135deg, #ff6b57, #ff9466); }
+    .stat-3 { background: linear-gradient(135deg, #7b6cf6, #9d8ffb); }
+    .stat-4 { background: linear-gradient(135deg, #f59f1b, #ffc05c); color: #3a2600; }
+
+    /* ---------- What it looks for ---------- */
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .feature {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 0 0 24px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(19, 40, 59, 0.06);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .feature:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(19, 40, 59, 0.12); }
+    .feature-art { height: 170px; display: grid; place-items: center; }
+    .feature-art svg { height: 140px; width: auto; }
+    .art-1 { background: linear-gradient(135deg, #fff1ee, #ffe1db); }
+    .art-2 { background: linear-gradient(135deg, #eaf6ff, #d8eefc); }
+    .art-3 { background: linear-gradient(135deg, #f1efff, #e3defe); }
+    .feature h3 { font-size: 21px; margin: 20px 24px 6px; }
+    .feature p { margin: 0 24px; color: var(--ink-soft); font-size: 16px; }
+
+    /* ---------- How it works (icon flow) ---------- */
+    .flow-icons { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: step; }
+    .flow-icons li {
+      position: relative;
+      background: #fff;
+      border-radius: 20px;
+      padding: 26px 24px 24px;
+      border: 1px solid var(--line);
+    }
+    .flow-icons li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute; top: 18px; right: 20px;
+      font-family: "Manrope", sans-serif; font-weight: 800; font-size: 40px;
+      color: #e3eeec;
+    }
+    .icon {
+      width: 54px; height: 54px; border-radius: 16px;
+      display: grid; place-items: center; margin-bottom: 14px;
+    }
+    .icon svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .i-teal { background: linear-gradient(135deg, #0e7c7b, #19a39a); }
+    .i-coral { background: linear-gradient(135deg, #ff6b57, #ff9466); }
+    .i-violet { background: linear-gradient(135deg, #7b6cf6, #9d8ffb); }
+    .i-sky { background: linear-gradient(135deg, #2b9ec2, #4cc3e0); }
+    .i-amber { background: linear-gradient(135deg, #f59f1b, #ffc05c); }
+    .i-navy { background: linear-gradient(135deg, #13304d, #2a5d8a); }
+    .flow-icons h3 { font-size: 20px; margin: 0 0 6px; }
+    .flow-icons p { margin: 0; color: var(--ink-soft); font-size: 16px; }
+
+    /* ---------- Hardware ---------- */
+    .hardware { background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%); color: #fff; }
+    .hardware .eyebrow { color: var(--low); }
+    .hardware .section-head p { color: #c4d4e0; }
+    .parts { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+    .parts li {
+      display: flex; gap: 14px; align-items: flex-start;
+      padding: 16px 18px; border-radius: 16px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    }
+    .parts b { display: block; font-family: "Manrope", sans-serif; }
+    .parts span { color: #b5c7d4; font-size: 15px; }
+    .dot { flex-shrink: 0; width: 12px; height: 12px; border-radius: 50%; margin-top: 7px; }
+    .shoe-art svg { width: 100%; max-width: 480px; height: auto; display: block; margin: 0 auto; }
+
+    /* ---------- Timeline status ---------- */
+    .timeline { list-style: none; padding: 0; margin: 0; position: relative; }
+    .timeline::before { content: ""; position: absolute; left: 15px; top: 8px; bottom: 8px; width: 3px; border-radius: 3px;
+      background: linear-gradient(180deg, var(--teal), var(--amber), #c9d3d8); }
+    .timeline li { position: relative; padding: 0 0 26px 52px; }
+    .timeline li::before {
+      content: ""; position: absolute; left: 6px; top: 4px; width: 21px; height: 21px; border-radius: 50%;
+      background: #fff; border: 4px solid #c9d3d8;
+    }
+    .timeline li.done::before { border-color: var(--teal); background: var(--teal); }
+    .timeline li.now::before { border-color: var(--amber); }
+    .timeline h3 { font-size: 19px; margin: 0 0 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .timeline p { margin: 0; color: var(--ink-soft); font-size: 16px; }
+
+    /* ---------- Call to action ---------- */
+    .cta {
+      border-radius: 28px;
+      padding: 48px;
+      color: #fff;
+      background:
+        radial-gradient(400px 260px at 90% 10%, rgba(255,255,255,0.18), transparent 70%),
+        linear-gradient(120deg, #0e7c7b 0%, #2b9ec2 55%, #7b6cf6 100%);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
+    }
+    .cta h2 { margin: 0 0 6px; }
+    .cta p { margin: 0; opacity: 0.9; max-width: 520px; }
+    .cta .button { background: #fff; color: var(--teal-dark); }
+    .cta .button:hover { background: #eaf6f4; }
+
+    /* ---------- Phones ---------- */
+    .nav-links a { white-space: nowrap; }
+    @media (max-width: 520px) { .nav-links li:nth-child(2) { display: none; } }
+
+    @media (max-width: 900px) {
+      .split { grid-template-columns: 1fr; gap: 36px; }
+      .feature-grid, .flow-icons { grid-template-columns: 1fr; }
+      .hero-dark { padding: 56px 0 64px; }
+      .cta { padding: 32px 24px; }
+    }
+    @media (min-width: 600px) and (max-width: 900px) {
+      .feature-grid, .flow-icons { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
 </head>
 <body>
 
   <!-- ============ TOP NAVIGATION BAR ============ -->
-  <header class="site-header">
+  <header class="site-header dark">
     <nav class="nav container" aria-label="Main">
       <a class="brand" href="#top" aria-label="BalanceStep home">
-        <!-- Small logo: two footsteps -->
         <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
           <ellipse cx="11" cy="20" rx="5" ry="8" />
           <ellipse cx="21" cy="12" rx="5" ry="8" />
@@ -39,138 +241,289 @@
 
   <main id="top">
 
-    <!-- ============ HERO (the first thing people see) ============ -->
-    <section class="hero">
+    <!-- ============ HERO ============ -->
+    <section class="hero-dark">
       <div class="container hero-grid">
         <div class="hero-text">
           <p class="eyebrow">Student science fair project · 2026/27</p>
           <h1>BALANCESTEP</h1>
           <p class="slogan">“Balance your lifestyle with one step at a time.”</p>
           <p class="lead">
-            BalanceStep is a student-built smart insole that measures pressure
-            across the foot while standing and walking, and tests whether those
-            patterns can flag signs linked to common foot problems, so a person
-            knows when it may be worth seeing a professional.
+            A student-built smart insole that maps pressure across the foot while
+            standing and walking, and tests whether those patterns can flag signs
+            linked to common foot problems, so a person knows when it may be worth
+            seeing a professional.
           </p>
           <div class="button-row">
             <a class="button button-primary" href="#how-it-works">See how it works</a>
-            <a class="button button-secondary" href="setup.html">Set up your profile</a>
+            <a class="button button-secondary" href="posture.html">Try the posture check</a>
           </div>
+          <ul class="chips">
+            <li>16 pressure zones per foot</li>
+            <li>Bluetooth</li>
+            <li>TinyML vs threshold rule</li>
+          </ul>
         </div>
 
-        <!-- Insole drawing: an illustration, not real data -->
-        <figure class="hero-visual">
-          <svg class="insole" viewBox="0 0 220 460" role="img"
-               aria-labelledby="insole-title">
-            <title id="insole-title">Illustration of the BalanceStep insole with four sensor zones</title>
-            <path class="insole-shape"
-              d="M110 14 C162 14 188 66 185 128 C182 180 160 212 158 262
-                 C156 312 176 350 171 392 C166 430 140 446 110 446
-                 C80 446 54 430 50 392 C45 344 64 302 60 252
-                 C56 192 36 150 38 108 C41 50 68 14 110 14 Z" />
-            <!-- Sensor zones -->
-            <circle class="zone" cx="78"  cy="118" r="24" />
-            <circle class="zone" cx="146" cy="140" r="24" />
-            <circle class="zone" cx="136" cy="262" r="22" />
-            <circle class="zone" cx="110" cy="384" r="28" />
-            <!-- Zone labels -->
-            <text class="zone-label" x="78"  y="122">1</text>
-            <text class="zone-label" x="146" y="144">2</text>
-            <text class="zone-label" x="136" y="266">3</text>
-            <text class="zone-label" x="110" y="389">4</text>
+        <!-- Pressure map drawing. This is an ILLUSTRATION, not real data. -->
+        <figure class="map-card">
+          <svg viewBox="0 0 360 400" role="img" aria-labelledby="map-title">
+            <title id="map-title">Illustration of a left and right insole pressure map with 16 zones each</title>
+            <defs>
+              <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+              <clipPath id="footL"><path d="M95 22 C138 22 158 66 156 118 C154 160 138 186 136 226 C134 268 150 300 146 336 C142 368 120 382 95 382 C70 382 50 368 46 336 C42 296 58 262 55 222 C52 172 36 138 38 102 C40 52 60 22 95 22 Z"/></clipPath>
+              <clipPath id="footR"><path d="M265 22 C222 22 202 66 204 118 C206 160 222 186 224 226 C226 268 210 300 214 336 C218 368 240 382 265 382 C290 382 310 368 314 336 C318 296 302 262 305 222 C308 172 324 138 322 102 C320 52 300 22 265 22 Z"/></clipPath>
+            </defs>
+
+            <!-- Left foot -->
+            <g clip-path="url(#footL)">
+              <rect x="0" y="0" width="180" height="400" fill="#163a5c"/>
+              <g filter="url(#blur)">
+                <circle cx="70" cy="80" r="30" fill="#ffb547"/>
+                <circle cx="120" cy="95" r="26" fill="#7cc6b8"/>
+                <circle cx="72" cy="70" r="16" fill="#ff6b57"/>
+                <circle cx="125" cy="230" r="22" fill="#2a5d8a"/>
+                <circle cx="95" cy="330" r="40" fill="#ffb547"/>
+                <circle cx="95" cy="335" r="22" fill="#ff6b57"/>
+              </g>
+            </g>
+            <path d="M95 22 C138 22 158 66 156 118 C154 160 138 186 136 226 C134 268 150 300 146 336 C142 368 120 382 95 382 C70 382 50 368 46 336 C42 296 58 262 55 222 C52 172 36 138 38 102 C40 52 60 22 95 22 Z" fill="none" stroke="#7cc6b8" stroke-width="2.5"/>
+
+            <!-- Right foot -->
+            <g clip-path="url(#footR)">
+              <rect x="180" y="0" width="180" height="400" fill="#163a5c"/>
+              <g filter="url(#blur)">
+                <circle cx="290" cy="80" r="26" fill="#7cc6b8"/>
+                <circle cx="240" cy="95" r="22" fill="#7cc6b8"/>
+                <circle cx="235" cy="230" r="18" fill="#2a5d8a"/>
+                <circle cx="265" cy="330" r="36" fill="#7cc6b8"/>
+                <circle cx="265" cy="330" r="18" fill="#ffb547"/>
+              </g>
+            </g>
+            <path d="M265 22 C222 22 202 66 204 118 C206 160 222 186 224 226 C226 268 210 300 214 336 C218 368 240 382 265 382 C290 382 310 368 314 336 C318 296 302 262 305 222 C308 172 324 138 322 102 C320 52 300 22 265 22 Z" fill="none" stroke="#7cc6b8" stroke-width="2.5"/>
+
+            <!-- 16 sensor dots per foot (4 x 4 grid) -->
+            <g fill="#fff" opacity="0.75">
+              <circle cx="68" cy="70" r="3"/><circle cx="90" cy="70" r="3"/><circle cx="112" cy="72" r="3"/><circle cx="132" cy="80" r="3"/>
+              <circle cx="66" cy="130" r="3"/><circle cx="88" cy="132" r="3"/><circle cx="110" cy="132" r="3"/><circle cx="132" cy="130" r="3"/>
+              <circle cx="78" cy="230" r="3"/><circle cx="100" cy="230" r="3"/><circle cx="120" cy="228" r="3"/><circle cx="88" cy="270" r="3"/>
+              <circle cx="72" cy="330" r="3"/><circle cx="95" cy="320" r="3"/><circle cx="118" cy="330" r="3"/><circle cx="95" cy="355" r="3"/>
+              <circle cx="292" cy="70" r="3"/><circle cx="270" cy="70" r="3"/><circle cx="248" cy="72" r="3"/><circle cx="228" cy="80" r="3"/>
+              <circle cx="294" cy="130" r="3"/><circle cx="272" cy="132" r="3"/><circle cx="250" cy="132" r="3"/><circle cx="228" cy="130" r="3"/>
+              <circle cx="282" cy="230" r="3"/><circle cx="260" cy="230" r="3"/><circle cx="240" cy="228" r="3"/><circle cx="272" cy="270" r="3"/>
+              <circle cx="288" cy="330" r="3"/><circle cx="265" cy="320" r="3"/><circle cx="242" cy="330" r="3"/><circle cx="265" cy="355" r="3"/>
+            </g>
+            <text x="95" y="398" text-anchor="middle" fill="#9fb4c4" font-size="13" font-family="Inter, sans-serif">LEFT</text>
+            <text x="265" y="398" text-anchor="middle" fill="#9fb4c4" font-size="13" font-family="Inter, sans-serif">RIGHT</text>
           </svg>
-          <figcaption>
-            <span class="caption-title">Planned sensor zones (illustration)</span>
-            <ol class="zone-list">
-              <li>Front of foot, inside</li>
-              <li>Front of foot, outside</li>
-              <li>Midfoot</li>
-              <li>Heel</li>
-            </ol>
-          </figcaption>
+          <div class="legend">Low <span class="legend-bar"></span> High</div>
+          <figcaption>Illustration of what the app will show. Not real data.</figcaption>
         </figure>
       </div>
     </section>
 
-    <!-- ============ PROJECT INTRODUCTION ============ -->
+    <!-- ============ THE PROBLEM ============ -->
     <section id="about-project" class="section">
-      <div class="container narrow">
-        <p class="eyebrow">The project</p>
-        <h2>Can a smart insole spot foot problems early?</h2>
-        <p>
-          Many foot problems change how a person puts weight on their feet, for
-          example more pressure on one area, or more on one side than the
-          other. Clinics can measure this with pressure-mapping equipment, but
-          that equipment is expensive and most people never get checked.
-        </p>
-        <p>
-          BalanceStep investigates whether a low-cost insole can pick up
-          patterns such as pressure hotspots, left/right imbalance and changes
-          in step rhythm. It compares two ways of flagging them: a simple
-          threshold rule and a small machine-learning model (TinyML).
-        </p>
-        <p class="note">
-          BalanceStep is a student research prototype. It does not diagnose
-          any condition and does not replace a doctor. If it flags an unusual
-          pattern, the only advice it gives is to check with a health
-          professional.
-        </p>
+      <div class="container split">
+        <div>
+          <p class="eyebrow">The project</p>
+          <h2>Can a smart insole spot foot problems early?</h2>
+          <p>
+            Many foot problems change how a person puts weight on their feet, for
+            example more pressure on one area, or more on one side than the other.
+            Clinics can measure this with pressure-mapping equipment, but that
+            equipment is expensive and most people never get checked.
+          </p>
+          <p>
+            BalanceStep investigates whether a low-cost insole can pick up these
+            patterns, and compares two ways of flagging them: a simple threshold
+            rule and a small machine-learning model (TinyML).
+          </p>
+          <p class="note">
+            BalanceStep is a student research prototype. It does not diagnose any
+            condition and does not replace a doctor. If it flags an unusual pattern,
+            the only advice it gives is to check with a health professional.
+          </p>
+        </div>
+        <!-- These are design facts about the prototype, not test results -->
+        <div class="stat-grid" aria-label="Prototype facts">
+          <div class="stat stat-1"><strong>16</strong><span>pressure zones in each insole</span></div>
+          <div class="stat stat-2"><strong>2</strong><span>feet compared, left vs right</span></div>
+          <div class="stat stat-3"><strong>2</strong><span>methods tested: rule vs TinyML</span></div>
+          <div class="stat stat-4"><strong>0</strong><span>images stored by the posture check</span></div>
+        </div>
       </div>
     </section>
 
-    <!-- ============ HOW IT WORKS PREVIEW ============ -->
-    <section id="how-it-works" class="section section-tinted">
+    <!-- ============ WHAT IT LOOKS FOR ============ -->
+    <section class="section section-tinted">
       <div class="container">
-        <p class="eyebrow">How it works</p>
-        <h2>From a step to a pressure map</h2>
-        <ol class="flow">
-          <li class="flow-step">
-            <span class="step-number">1</span>
+        <div class="section-head">
+          <p class="eyebrow">What it looks for</p>
+          <h2>Three patterns, one insole</h2>
+          <p>Each pattern is compared with the person's own baseline, not with a fixed "normal".</p>
+        </div>
+        <div class="feature-grid">
+
+          <article class="feature">
+            <div class="feature-art art-1">
+              <!-- Hotspot drawing -->
+              <svg viewBox="0 0 100 160" aria-hidden="true">
+                <defs><radialGradient id="hot"><stop offset="0" stop-color="#ff6b57"/><stop offset="0.5" stop-color="#ffb547"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></radialGradient></defs>
+                <path d="M50 6 C76 6 88 30 86 60 C84 84 74 96 74 118 C74 140 66 154 50 154 C34 154 26 140 26 118 C26 96 14 84 14 60 C12 30 24 6 50 6 Z" fill="#fff" stroke="#ff6b57" stroke-width="3"/>
+                <circle cx="40" cy="42" r="24" fill="url(#hot)"/>
+                <circle cx="50" cy="128" r="16" fill="#7cc6b8" opacity="0.7"/>
+              </svg>
+            </div>
+            <h3>Pressure hotspots</h3>
+            <p>One small area carrying much more weight than the rest of the foot.</p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-art art-2">
+              <!-- Left/right balance drawing -->
+              <svg viewBox="0 0 160 160" aria-hidden="true">
+                <rect x="20" y="40" width="40" height="100" rx="20" fill="#fff" stroke="#2b9ec2" stroke-width="3"/>
+                <rect x="100" y="40" width="40" height="100" rx="20" fill="#fff" stroke="#2b9ec2" stroke-width="3"/>
+                <rect x="26" y="66" width="28" height="68" rx="14" fill="#4cc3e0"/>
+                <rect x="106" y="104" width="28" height="30" rx="14" fill="#4cc3e0" opacity="0.6"/>
+                <text x="40" y="28" text-anchor="middle" font-family="Manrope, sans-serif" font-weight="800" font-size="16" fill="#13304d">L</text>
+                <text x="120" y="28" text-anchor="middle" font-family="Manrope, sans-serif" font-weight="800" font-size="16" fill="#13304d">R</text>
+              </svg>
+            </div>
+            <h3>Left/right imbalance</h3>
+            <p>Leaning on one foot more than the other while standing or walking.</p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-art art-3">
+              <!-- Step rhythm drawing -->
+              <svg viewBox="0 0 200 120" aria-hidden="true">
+                <polyline points="6,90 30,90 40,30 50,90 80,90 90,30 100,90 120,90 126,60 132,90 150,90 160,30 170,90 194,90"
+                  fill="none" stroke="#7b6cf6" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+                <circle cx="126" cy="60" r="10" fill="none" stroke="#ff6b57" stroke-width="3" stroke-dasharray="4 3"/>
+              </svg>
+            </div>
+            <h3>Step rhythm</h3>
+            <p>Uneven or shuffling steps, found from the timing of each heel and toe contact.</p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">How it works</p>
+          <h2>From a step to a pressure map</h2>
+        </div>
+        <ol class="flow-icons">
+          <li>
+            <div class="icon i-teal"><svg viewBox="0 0 24 24"><path d="M12 3c4 0 6 3 6 7s-2 5-2 8-2 3-4 3-4-1-4-3-2-4-2-8 2-7 6-7z"/><circle cx="10" cy="9" r="1"/><circle cx="14" cy="9" r="1"/><circle cx="12" cy="16" r="1"/></svg></div>
             <h3>Pressure sensors</h3>
-            <p>Thin sensors under the heel, midfoot and front of the foot react to pressure.</p>
+            <p>A thin film with 16 zones lies under the foot. Each zone reacts to pressure.</p>
           </li>
-          <li class="flow-step">
-            <span class="step-number">2</span>
-            <h3>ESP32</h3>
-            <p>A small microcontroller in a wearable module reads every sensor many times a second.</p>
+          <li>
+            <div class="icon i-coral"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div>
+            <h3>Tiny computer</h3>
+            <p>A thumb-sized Seeed XIAO nRF52840 in a heel pod reads every zone many times a second.</p>
           </li>
-          <li class="flow-step">
-            <span class="step-number">3</span>
+          <li>
+            <div class="icon i-violet"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><path d="M17 15l3 3-3 3"/></svg></div>
             <h3>Data processing</h3>
-            <p>The readings are organized into one consistent format, zone by zone.</p>
+            <p>Readings are cleaned up and put into one format, zone by zone.</p>
           </li>
-          <li class="flow-step">
-            <span class="step-number">4</span>
+          <li>
+            <div class="icon i-sky"><svg viewBox="0 0 24 24"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg></div>
             <h3>Bluetooth</h3>
-            <p>The ESP32 sends the readings wirelessly using Bluetooth Low Energy (BLE).</p>
+            <p>The readings travel wirelessly to a phone or laptop using Bluetooth Low Energy.</p>
           </li>
-          <li class="flow-step">
-            <span class="step-number">5</span>
+          <li>
+            <div class="icon i-amber"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
             <h3>BalanceStep app</h3>
-            <p>The app receives the readings and shows the connection status.</p>
+            <p>The app shows a live pressure map that changes colour with every step.</p>
           </li>
-          <li class="flow-step">
-            <span class="step-number">6</span>
-            <h3>Pressure map and pattern check</h3>
-            <p>Each zone changes colour with its reading. The app compares a walk with the person's own baseline and flags unusual patterns, suggesting a check with a professional.</p>
+          <li>
+            <div class="icon i-navy"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <h3>Pattern check</h3>
+            <p>The app compares a walk with the person's own baseline and suggests a professional check if something looks unusual.</p>
           </li>
         </ol>
       </div>
     </section>
 
-    <!-- ============ PROJECT STATUS (honest progress) ============ -->
+    <!-- ============ HARDWARE ============ -->
+    <section class="section hardware">
+      <div class="container split">
+        <div>
+          <div class="section-head">
+            <p class="eyebrow">The hardware</p>
+            <h2>Small, light, and outside the shoe</h2>
+            <p>Only the thin sensor film goes under the foot. Everything else sits in a small pod clipped to the outer heel.</p>
+          </div>
+          <ul class="parts">
+            <li><span class="dot" style="background:#ff6b57"></span><div><b>16-zone thin-film insole</b><span>Pressure sensor grid, one per foot</span></div></li>
+            <li><span class="dot" style="background:#ffb547"></span><div><b>Seeed XIAO nRF52840</b><span>Tiny Bluetooth microcontroller, coded in the Arduino IDE</span></div></li>
+            <li><span class="dot" style="background:#4cc3e0"></span><div><b>Protected LiPo battery</b><span>Small rechargeable battery inside the heel pod</span></div></li>
+            <li><span class="dot" style="background:#7b6cf6"></span><div><b>Ankle buzzer</b><span>A gentle vibration for feedback</span></div></li>
+          </ul>
+        </div>
+        <!-- Shoe drawing (illustration) -->
+        <div class="shoe-art">
+          <svg viewBox="0 0 480 300" role="img" aria-labelledby="shoe-title">
+            <title id="shoe-title">Illustration of a shoe with the insole inside and the pod clipped to the heel</title>
+            <ellipse cx="240" cy="262" rx="200" ry="14" fill="rgba(0,0,0,0.25)"/>
+            <path d="M60 240 C60 200 70 150 110 120 L170 80 C190 66 220 70 232 90 L262 140 C300 150 360 160 400 190 C430 210 440 240 420 250 L80 250 C66 250 60 248 60 240 Z" fill="#2a5d8a"/>
+            <path d="M60 240 L420 240 C428 240 432 252 420 256 L80 256 C64 256 58 250 60 240 Z" fill="#e2ecf3"/>
+            <!-- insole film -->
+            <path d="M80 232 L410 232" stroke="url(#film)" stroke-width="7" stroke-linecap="round"/>
+            <defs><linearGradient id="film" x1="0" x2="1"><stop offset="0" stop-color="#ff6b57"/><stop offset="0.5" stop-color="#ffb547"/><stop offset="1" stop-color="#7cc6b8"/></linearGradient></defs>
+            <!-- pod -->
+            <rect x="34" y="150" width="46" height="70" rx="12" fill="#ffb547"/>
+            <rect x="44" y="162" width="26" height="14" rx="3" fill="#13304d"/>
+            <circle cx="57" cy="200" r="5" fill="#13304d"/>
+            <!-- ribbon -->
+            <path d="M80 210 C90 222 92 228 100 232" stroke="#ffb547" stroke-width="4" fill="none"/>
+            <!-- bluetooth waves -->
+            <path d="M24 130 a40 40 0 0 1 66 0" stroke="#4cc3e0" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M12 112 a58 58 0 0 1 90 0" stroke="#4cc3e0" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.6"/>
+            <!-- labels -->
+            <text x="130" y="290" fill="#c4d4e0" font-size="14" font-family="Inter, sans-serif">Sensor film under the foot</text>
+            <text x="96" y="186" fill="#ffffff" font-size="14" font-family="Inter, sans-serif">Heel pod</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROJECT STATUS ============ -->
     <section id="status" class="section">
       <div class="container narrow">
-        <p class="eyebrow">Project status</p>
-        <h2>Where BalanceStep is right now</h2>
-        <ul class="status-list">
-          <li><span class="badge badge-progress">In progress</span> Website</li>
-          <li><span class="badge badge-next">Up next</span> App with Demo Mode (simulated data)</li>
-          <li><span class="badge badge-planned">Planned</span> Electronics and sensor testing</li>
-          <li><span class="badge badge-planned">Planned</span> Ethics approval and signed consent, before testing anyone</li>
-          <li><span class="badge badge-planned">Planned</span> Insole prototype and experiments</li>
-        </ul>
-        <p>No results yet. Results will only be added after ethics approval and real testing.</p>
+        <div class="section-head">
+          <p class="eyebrow">Project status</p>
+          <h2>Where BalanceStep is right now</h2>
+        </div>
+        <ol class="timeline">
+          <li class="done"><h3>Website and posture check <span class="badge badge-progress">Live</span></h3><p>This site, the setup survey and the camera posture check.</p></li>
+          <li class="now"><h3>Electronics and sensor testing <span class="badge badge-next">Up next</span></h3><p>Getting the parts, then reading all 16 zones and sending them over Bluetooth.</p></li>
+          <li><h3>App with live pressure map <span class="badge badge-planned">Planned</span></h3><p>Including a Demo Mode clearly marked as simulated data.</p></li>
+          <li><h3>Ethics approval and signed consent <span class="badge badge-planned">Planned</span></h3><p>Required before testing anyone.</p></li>
+          <li><h3>Experiments and results <span class="badge badge-planned">Planned</span></h3><p>No results yet. Results will only be added after ethics approval and real testing.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ CALL TO ACTION ============ -->
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="cta">
+          <div>
+            <h2>Try the posture check</h2>
+            <p>Use your camera for a live posture check. Only numbers are saved, never pictures.</p>
+          </div>
+          <a class="button" href="posture.html">Open posture check</a>
+        </div>
       </div>
     </section>
 
@@ -180,7 +533,7 @@
   <footer class="site-footer">
     <div class="container">
       <p><strong>BalanceStep</strong> · A student-built science fair prototype</p>
-      <p class="footer-small">Not a medical device. It does not diagnose and does not replace a doctor. No results on this site are real until labelled as real data.</p>
+      <p class="footer-small">Not a medical device. It does not diagnose and does not replace a doctor. No results on this site are real until labelled as real data. All drawings are illustrations.</p>
     </div>
   </footer>
 
